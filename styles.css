@@ -806,7 +806,9 @@ html, body {
 
 input[type="number"],
 input[type="date"],
-input[type="text"] {
+input[type="text"],
+input[type="email"],
+input[type="password"] {
   width: 100%;
   padding: 11px 12px;
   border: 1.5px solid var(--border);
@@ -1031,4 +1033,103 @@ input:focus {
 @keyframes slideUp {
   from { transform: translateY(40px); }
   to { transform: translateY(0); }
+}
+
+/* Auth Gate & Sync Pill */
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: linear-gradient(155deg, #0f766e 0%, #115e59 55%, #134e4a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.auth-gate[hidden] {
+  display: none;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 28px 22px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.auth-logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.auth-sub {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.auth-form {
+  text-align: left;
+}
+
+.auth-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.auth-privacy {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.sync-pill {
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sync-pill[hidden] {
+  display: none;
+}
+
+.sync-pill.syncing {
+  opacity: 0.7;
+}
+
+.sync-pill.error {
+  background: rgba(248, 113, 113, 0.35);
 }

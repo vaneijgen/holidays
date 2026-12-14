@@ -4,6 +4,7 @@
 
   const STORAGE_KEY = 'verlof_kaatje_data_v1';
   const S = window.VerlofSchedule;
+  const Sync = window.VerlofSync;
 
   const I18N = {
     nl: {
@@ -104,8 +105,21 @@
       toastRangeBooked: (n, h) => `${n} dagen gepland (-${fmtH(h)})`,
       toastImportOk: 'Back-up hersteld!',
       toastImportErr: 'Ongeldig back-upbestand',
-      confirmReset: 'Alle wijzigingen wissen en de standaard 2026–2027 gegevens herstellen?',
-      partialTag: 'Deels'
+      confirmReset: 'Alle wijzigingen wissen en de standaard gegevens herstellen?',
+      partialTag: 'Deels',
+      authSub: 'Log in om je verlofuren en overuren te bekijken en te synchroniseren.',
+      emailLabel: 'E-mailadres',
+      passwordLabel: 'Wachtwoord',
+      signInBtn: 'Inloggen',
+      signingIn: 'Bezig met inloggen...',
+      authPrivacy: 'Privé & beveiligd — alleen zichtbaar na inloggen.',
+      cloudSyncTitle: 'Cloud Sync & Privacy',
+      syncNowBtn: 'Nu synchroniseren',
+      signOutBtn: 'Uitloggen',
+      syncLocalOnly: 'Lokale modus (opgeslagen op dit toestel). Vul config.js in met je Supabase gegevens voor privé-login en automatische sync tussen gsm’s.',
+      syncConnected: (email) => `Ingelogd als ${email}. Wijzigingen worden automatisch gesynchroniseerd.`,
+      syncDone: 'Gesynchroniseerd ✓',
+      syncOffline: 'Offline — lokaal opgeslagen'
     },
     en: {
       unit: 'h',
@@ -205,8 +219,21 @@
       toastRangeBooked: (n, h) => `Booked ${n} days (-${fmtH(h)})`,
       toastImportOk: 'Backup restored!',
       toastImportErr: 'Invalid backup file',
-      confirmReset: 'Reset all changes and restore default 2026–2027 data?',
-      partialTag: 'Partial'
+      confirmReset: 'Reset all changes and restore default empty data?',
+      partialTag: 'Partial',
+      authSub: 'Sign in to view and sync your leave hours and overtime.',
+      emailLabel: 'Email',
+      passwordLabel: 'Password',
+      signInBtn: 'Sign in',
+      signingIn: 'Signing in...',
+      authPrivacy: 'Private & secured — only visible after signing in.',
+      cloudSyncTitle: 'Cloud Sync & Privacy',
+      syncNowBtn: 'Sync now',
+      signOutBtn: 'Sign out',
+      syncLocalOnly: 'Local mode (saved on this device). Fill in config.js with your Supabase details for private login and live sync across phones.',
+      syncConnected: (email) => `Signed in as ${email}. Changes sync automatically.`,
+      syncDone: 'Synced ✓',
+      syncOffline: 'Offline — saved locally'
     }
   };
 
@@ -216,6 +243,8 @@
   let activeTab = 'calendar';
   let activeSubTab = 'leave';
   let toastTimer = null;
+  let pushTimer = null;
+  let pendingPush = false;
 
   function loadState() {
     try {
@@ -228,17 +257,124 @@
       console.warn('Failed to load state, using seed', e);
     }
     const fresh = JSON.parse(JSON.stringify(window.VERLOF_SEED));
-    saveState(fresh);
+    saveState(fresh, true);
     return fresh;
   }
 
-  function saveState(next) {
+  function saveState(next, skipCloud) {
     if (next) state = next;
+    state.updatedAt = new Date().toISOString();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
       console.warn('Could not persist state', e);
     }
+    if (!skipCloud && Sync && Sync.isConfigured() && Sync.isSignedIn()) {
+      scheduleCloudPush();
+    }
+  }
+
+  function setSyncPill(mode) {
+    const pill = document.getElementById('btn-sync-now');
+    if (!pill) return;
+    if (!Sync || !Sync.isConfigured() || !Sync.isSignedIn()) {
+      pill.hidden = true;
+      return;
+    }
+    pill.hidden = false;
+    pill.classList.remove('syncing', 'error');
+    if (mode === 'syncing') {
+      pill.textContent = '↻ …';
+      pill.classList.add('syncing');
+    } else if (mode === 'error') {
+      pill.textContent = '⚠';
+      pill.classList.add('error');
+    } else {
+      pill.textContent = '✓';
+    }
+  }
+
+  function scheduleCloudPush() {
+    pendingPush = true;
+    setSyncPill('syncing');
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => {
+      pushToCloud();
+    }, 500);
+  }
+
+  async function pushToCloud() {
+    if (!Sync || !Sync.isConfigured() || !Sync.isSignedIn()) return;
+    setSyncPill('syncing');
+    try {
+      await Sync.push(state);
+      pendingPush = false;
+      setSyncPill('ok');
+    } catch (err) {
+      if (err && err.message === 'AUTH_REQUIRED') {
+        updateAuthUI();
+      } else {
+        setSyncPill('error');
+      }
+    }
+  }
+
+  async function syncFromCloud(showFeedback) {
+    if (!Sync || !Sync.isConfigured() || !Sync.isSignedIn()) return;
+    setSyncPill('syncing');
+    try {
+      const row = await Sync.pull();
+      if (row && row.data && row.data.years && row.data.schedule) {
+        const cloudTs = row.updated_at || row.data.updatedAt || '';
+        const localTs = state.updatedAt || '';
+        if (!pendingPush || cloudTs >= localTs) {
+          state = row.data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        } else {
+          await Sync.push(state);
+          pendingPush = false;
+        }
+      } else {
+        // First time syncing: seed cloud with current local state
+        await Sync.push(state);
+        pendingPush = false;
+      }
+      setSyncPill('ok');
+      if (showFeedback) showToast(t('syncDone'));
+    } catch (err) {
+      if (err && err.message === 'AUTH_REQUIRED') {
+        updateAuthUI();
+      } else {
+        setSyncPill('error');
+        if (showFeedback) showToast(t('syncOffline'));
+      }
+    }
+  }
+
+  function updateAuthUI() {
+    const configured = Boolean(Sync && Sync.isConfigured());
+    const signedIn = Boolean(configured && Sync.isSignedIn());
+    const gate = document.getElementById('auth-gate');
+    const appEl = document.getElementById('app');
+    const statusText = document.getElementById('sync-status-text');
+    const accActions = document.getElementById('account-actions');
+
+    if (configured && !signedIn) {
+      gate.hidden = false;
+      appEl.hidden = true;
+    } else {
+      gate.hidden = true;
+      appEl.hidden = false;
+    }
+
+    if (statusText) {
+      statusText.textContent = signedIn
+        ? t('syncConnected')(Sync.getUserEmail())
+        : t('syncLocalOnly');
+    }
+    if (accActions) accActions.hidden = !signedIn;
+    setSyncPill(signedIn ? 'ok' : '');
   }
 
   state = loadState();
@@ -1331,6 +1467,63 @@
         else document.getElementById('btn-prev-month').click();
       }
     }, { passive: true });
+
+    // Auth & Cloud Sync events
+    const authForm = document.getElementById('auth-form');
+    if (authForm) {
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value;
+        const pass = document.getElementById('auth-password').value;
+        const errEl = document.getElementById('auth-error');
+        const submitBtn = document.getElementById('btn-auth-submit');
+        errEl.hidden = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = t('signingIn');
+        try {
+          await Sync.signIn(email, pass);
+          document.getElementById('auth-password').value = '';
+          updateAuthUI();
+          await syncFromCloud(false);
+          renderAll();
+        } catch (err) {
+          errEl.textContent = (err && err.message) || 'Inloggen mislukt';
+          errEl.hidden = false;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = t('signInBtn');
+        }
+      });
+    }
+
+    const syncBtn = document.getElementById('btn-sync-now');
+    if (syncBtn) syncBtn.addEventListener('click', () => syncFromCloud(true));
+
+    const manualSyncBtn = document.getElementById('btn-manual-sync');
+    if (manualSyncBtn) manualSyncBtn.addEventListener('click', () => syncFromCloud(true));
+
+    const signOutBtn = document.getElementById('btn-sign-out');
+    if (signOutBtn) {
+      signOutBtn.addEventListener('click', async () => {
+        await Sync.signOut();
+        localStorage.removeItem(STORAGE_KEY);
+        state = JSON.parse(JSON.stringify(window.VERLOF_SEED));
+        updateAuthUI();
+        renderAll();
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Sync && Sync.isConfigured() && Sync.isSignedIn()) {
+        syncFromCloud(false);
+      }
+    });
+    window.addEventListener('online', () => {
+      if (Sync && Sync.isConfigured() && Sync.isSignedIn()) {
+        if (pendingPush) pushToCloud();
+        else syncFromCloud(false);
+      }
+    });
   }
 
   // Register Service Worker for offline PWA support
@@ -1341,5 +1534,9 @@
   }
 
   bindEvents();
+  updateAuthUI();
   renderAll();
+  if (Sync && Sync.isConfigured() && Sync.isSignedIn()) {
+    syncFromCloud(false);
+  }
 })();

@@ -1,8 +1,10 @@
-const CACHE_NAME = 'verlof-kaatje-v6';
+const CACHE_NAME = 'verlof-kaatje-v8';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './config.js',
+  './sync.js',
   './schedule.js',
   './seed.js',
   './app.js',
@@ -31,6 +33,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Never cache Supabase API requests
+  if (event.request.url.includes('.supabase.co/')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
