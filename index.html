@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Verlof" />
-  <meta name="description" content="Verlofuren & overuren planner voor Kaatje (Apotheek, België)" />
+  <meta name="apple-mobile-web-app-title" content="Verlof K" />
+  <meta name="description" content="Verlofuren & overuren planner (Apotheek, België)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
-  <title>Verlof Kaatje</title>
+  <title>Verlof K</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -21,7 +21,7 @@
   <div id="auth-gate" class="auth-gate" hidden>
     <div class="auth-card">
       <img src="./icons/icon.svg" alt="" class="auth-logo-img" />
-      <h1 class="auth-title">Verlof Kaatje</h1>
+      <h1 class="auth-title" data-i18n="appTitle">Verlof K</h1>
       <p class="auth-sub" data-i18n="authSub">Log in om je verlofuren en overuren te bekijken en te synchroniseren.</p>
       <form id="auth-form" class="auth-form">
         <div class="form-row">
@@ -45,7 +45,7 @@
       <div class="header-row">
         <div class="brand">
           <img src="./icons/icon.svg" alt="" class="brand-icon" />
-          <span class="brand-title">Verlof Kaatje</span>
+          <span class="brand-title" data-i18n="appTitle">Verlof K</span>
           <button id="btn-sync-now" class="sync-pill" type="button" hidden title="Synchroniseren">↻</button>
         </div>
         <div class="header-controls">
@@ -54,7 +54,6 @@
             <span id="current-year" class="year-label">2027</span>
             <button id="btn-next-year" class="icon-btn-sm" aria-label="Volgend jaar">›</button>
           </div>
-          <button id="btn-lang" class="lang-btn" aria-label="Taal wisselen">NL</button>
         </div>
       </div>
 
@@ -158,15 +157,6 @@
 
       <!-- TAB 4: SETTINGS -->
       <section id="view-settings" class="view" aria-label="Instellingen">
-        <div id="account-card" class="settings-card">
-          <h3 class="card-title" data-i18n="cloudSyncTitle">Cloud Sync &amp; Privacy</h3>
-          <p id="sync-status-text" class="small-muted"></p>
-          <div id="account-actions" class="btn-stack" style="margin-top: 8px;" hidden>
-            <button id="btn-manual-sync" class="btn btn-outline btn-block" type="button" data-i18n="syncNowBtn">Nu synchroniseren</button>
-            <button id="btn-sign-out" class="btn btn-danger-outline btn-block" type="button" data-i18n="signOutBtn">Uitloggen</button>
-          </div>
-        </div>
-
         <div class="settings-card">
           <h3 class="card-title" data-i18n="yearSettings">Jaarinstellingen</h3>
           <div class="form-row">
@@ -194,6 +184,23 @@
             <input id="sch-sat-anchor" type="date" />
           </div>
           <button id="btn-save-settings" class="btn btn-primary btn-block" style="margin-top: 12px;" data-i18n="saveSettings">Instellingen opslaan</button>
+        </div>
+
+        <div id="account-card" class="settings-card">
+          <h3 class="card-title" data-i18n="cloudSyncTitle">Cloud Sync &amp; Privacy</h3>
+          <p id="sync-status-text" class="small-muted"></p>
+          <div id="account-actions" class="btn-stack" style="margin-top: 8px;" hidden>
+            <button id="btn-manual-sync" class="btn btn-outline btn-block" type="button" data-i18n="syncNowBtn">Nu synchroniseren</button>
+            <button id="btn-sign-out" class="btn btn-danger-outline btn-block" type="button" data-i18n="signOutBtn">Uitloggen</button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3 class="card-title" data-i18n="languageTitle">Taal</h3>
+          <div class="segmented" style="margin-bottom: 0;" role="group" aria-label="Taal">
+            <button id="btn-lang-nl" class="seg-btn active" type="button">Nederlands</button>
+            <button id="btn-lang-en" class="seg-btn" type="button">English</button>
+          </div>
         </div>
 
         <details class="settings-card settings-disclosure">
@@ -247,7 +254,7 @@
       <button class="nav-item" data-tab="settings">
         <span class="nav-icon-wrap" aria-hidden="true">
           <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.325 2.317a1.724 1.724 0 0 1 3.35 0 1.724 1.724 0 0 0 2.573 1.066 1.724 1.724 0 0 1 2.369 2.369 1.724 1.724 0 0 0 1.066 2.573 1.724 1.724 0 0 1 0 3.35 1.724 1.724 0 0 0-1.066 2.573 1.724 1.724 0 0 1-2.369 2.369 1.724 1.724 0 0 0-2.573 1.066 1.724 1.724 0 0 1-3.35 0 1.724 1.724 0 0 0-2.573-1.066 1.724 1.724 0 0 1-2.369-2.369 1.724 1.724 0 0 0-1.066-2.573 1.724 1.724 0 0 1 0-3.35 1.724 1.724 0 0 0 1.066-2.573 1.724 1.724 0 0 1 2.369-2.369 1.724 1.724 0 0 0 2.573-1.066ZM12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Z"/></svg>
+          <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1zM12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5z"/></svg>
         </span>
         <span data-i18n="tabSettings">Instellingen</span>
       </button>

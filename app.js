@@ -10,6 +10,8 @@
 
   const I18N = {
     nl: {
+      appTitle: 'Verlof K',
+      languageTitle: 'Taal',
       unit: 'u',
       remainingLeave: 'Resterend verlof',
       remainingOvertime: 'Resterend overuren',
@@ -126,6 +128,8 @@
       syncOffline: 'Offline — lokaal opgeslagen'
     },
     en: {
+      appTitle: 'Holiday K',
+      languageTitle: 'Language',
       unit: 'h',
       remainingLeave: 'Remaining leave',
       remainingOvertime: 'Remaining overtime',
@@ -520,8 +524,13 @@
 
   // --- Rendering ---
   function applyI18n() {
-    document.documentElement.lang = state.lang || 'nl';
-    document.getElementById('btn-lang').textContent = (state.lang || 'nl').toUpperCase();
+    const lang = state.lang || 'nl';
+    document.documentElement.lang = lang;
+    document.title = t('appTitle');
+    const nlBtn = document.getElementById('btn-lang-nl');
+    const enBtn = document.getElementById('btn-lang-en');
+    if (nlBtn) nlBtn.classList.toggle('active', lang === 'nl');
+    if (enBtn) enBtn.classList.toggle('active', lang === 'en');
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       const val = t(key);
@@ -1450,8 +1459,15 @@
       renderAll();
     });
 
-    document.getElementById('btn-lang').addEventListener('click', () => {
-      state.lang = state.lang === 'nl' ? 'en' : 'nl';
+    document.getElementById('btn-lang-nl').addEventListener('click', () => {
+      if (state.lang === 'nl') return;
+      state.lang = 'nl';
+      saveState();
+      renderAll();
+    });
+    document.getElementById('btn-lang-en').addEventListener('click', () => {
+      if (state.lang === 'en') return;
+      state.lang = 'en';
       saveState();
       renderAll();
     });
