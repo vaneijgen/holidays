@@ -547,38 +547,49 @@
       .join('');
 
     const grid = document.getElementById('calendar-grid');
-    const yd = getYearData(currentYear);
-    const leaveMap = {};
-    for (const l of yd.leaves) leaveMap[l.date] = l;
-    const otSumByDate = {};
-    for (const o of yd.overtime) {
-      otSumByDate[o.date] = S.round1((otSumByDate[o.date] || 0) + Number(o.hours || 0));
+    const yearCache = {};
+    function getMonthMeta(y) {
+      if (!yearCache[y]) {
+        const yd = getYearData(y);
+        const leaveMap = {};
+        for (const l of yd.leaves) leaveMap[l.date] = l;
+        const otSumByDate = {};
+        for (const o of yd.overtime) {
+          otSumByDate[o.date] = S.round1((otSumByDate[o.date] || 0) + Number(o.hours || 0));
+        }
+        yearCache[y] = {
+          leaveMap,
+          otSumByDate,
+          hMap: S.getHolidayMap(y),
+          replMap: getReplacementForMap(y)
+        };
+      }
+      return yearCache[y];
     }
-    const hMap = S.getHolidayMap(currentYear);
-    const replMap = getReplacementForMap(currentYear);
 
+    const firstISO = S.toISO(currentYear, currentMonth + 1, 1);
     const firstDow = new Date(Date.UTC(currentYear, currentMonth, 1)).getUTCDay(); // 0=Sun
     const offset = (firstDow + 6) % 7; // Monday = 0
-    const daysInMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0)).getUTCDate();
+    const startISO = S.addDaysISO(firstISO, -offset);
 
     const now = new Date();
     const todayISO = S.toISO(now.getFullYear(), now.getMonth() + 1, now.getDate());
 
     let html = '';
-    for (let i = 0; i < offset; i++) {
-      html += '<div class="day-cell empty"></div>';
-    }
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const iso = S.toISO(currentYear, currentMonth + 1, d);
-      const info = S.getDayInfo(iso, state.schedule, hMap, replMap);
-      const leave = leaveMap[iso];
-      const hasOt = Object.prototype.hasOwnProperty.call(otSumByDate, iso);
-      const otNet = hasOt ? otSumByDate[iso] : 0;
+    for (let i = 0; i < 42; i++) {
+      const iso = S.addDaysISO(startISO, i);
+      const { y, m, d } = S.parseISO(iso);
+      const isOtherMonth = (m !== currentMonth + 1 || y !== currentYear);
+      const meta = getMonthMeta(y);
+      const info = S.getDayInfo(iso, state.schedule, meta.hMap, meta.replMap);
+      const leave = meta.leaveMap[iso];
+      const hasOt = Object.prototype.hasOwnProperty.call(meta.otSumByDate, iso);
+      const otNet = hasOt ? meta.otSumByDate[iso] : 0;
 
       const classes = ['day-cell'];
       let sub = '';
 
+      if (isOtherMonth) classes.push('other-month');
       if (iso === todayISO) classes.push('is-today');
 
       if (leave && hasOt && otNet < 0) {

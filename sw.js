@@ -1,4 +1,4 @@
-const CACHE_NAME = 'verlof-kaatje-v12';
+const CACHE_NAME = 'verlof-kaatje-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -31,22 +31,19 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first with offline cache fallback so updates apply immediately when online
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Never cache Supabase API requests
   if (event.request.url.includes('.supabase.co/')) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

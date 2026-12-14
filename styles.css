@@ -81,6 +81,16 @@ body {
   z-index: 20;
 }
 
+.top-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 200px;
+  background: #0f766e;
+}
+
 .header-row {
   display: flex;
   align-items: center;
@@ -388,13 +398,13 @@ body {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  grid-auto-rows: 1fr;
+  grid-template-rows: repeat(6, 1fr);
   gap: 5px;
   flex: 1;
 }
 
 .day-cell {
-  min-height: 54px;
+  min-height: 48px;
   border-radius: 12px;
   border: 1px solid transparent;
   background: var(--surface);
@@ -407,6 +417,10 @@ body {
   position: relative;
   transition: transform 0.1s ease, background 0.15s ease;
   user-select: none;
+}
+
+.day-cell.other-month {
+  opacity: 0.4;
 }
 
 .day-cell:active {
