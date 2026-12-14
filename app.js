@@ -1390,7 +1390,10 @@
     document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
     document.getElementById(`view-${tab}`).classList.add('active');
     document.querySelectorAll('.nav-item').forEach((b) => {
-      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+      const isActive = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('active', isActive);
+      if (isActive) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
     });
   }
 

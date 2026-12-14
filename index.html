@@ -72,11 +72,11 @@
 
         <button id="pill-overtime" class="dash-card dash-card-ot" type="button">
           <div class="dash-top">
+            <span class="ot-indicator" aria-hidden="true"></span>
             <span class="balance-label" data-i18n="remainingOvertime">Resterend overuren</span>
           </div>
           <div id="stat-overtime" class="balance-value">0,0 u</div>
-          <div id="stat-ot-sub" class="dash-sub">+0,0 u · -0,0 u</div>
-          <div class="dash-hint" data-i18n="tapToManage">Tik voor overzicht ›</div>
+          <div id="stat-ot-sub" class="dash-sub">+0,0 · -0,0 u</div>
         </button>
       </div>
     </header>
@@ -112,12 +112,11 @@
             <span aria-hidden="true">＋</span>
             <span data-i18n="takeLeaveBtn">Verlof nemen</span>
           </button>
-          <button id="btn-quick-ot" class="btn btn-indigo" type="button">
+          <button id="btn-quick-ot" class="btn btn-indigo-soft" type="button">
             <span aria-hidden="true">＋</span>
             <span data-i18n="logOvertimeBtn">Overuren</span>
           </button>
         </div>
-        <p class="tap-hint" data-i18n="tapDayHint">Tip: tik op een dag in de kalender om direct verlof of overuren in te vullen.</p>
       </section>
 
       <!-- TAB 2: OVERVIEW (LEAVE & OVERTIME) -->
@@ -197,43 +196,59 @@
           <button id="btn-save-settings" class="btn btn-primary btn-block" style="margin-top: 12px;" data-i18n="saveSettings">Instellingen opslaan</button>
         </div>
 
-        <div class="settings-card">
-          <h3 class="card-title" data-i18n="backupTitle">Back-up & Export</h3>
-          <div class="btn-stack">
-            <button id="btn-export-csv" class="btn btn-outline btn-block" data-i18n="exportCsv">Exporteer jaar naar Excel (CSV)</button>
-            <button id="btn-export-json" class="btn btn-outline btn-block" data-i18n="exportJson">Download volledige back-up (JSON)</button>
-            <label class="btn btn-outline btn-block file-btn">
-              <span data-i18n="importJson">Herstel back-up (JSON)</span>
-              <input id="input-import-json" type="file" accept="application/json,.json" hidden />
-            </label>
-            <button id="btn-reset-seed" class="btn btn-danger-outline btn-block" data-i18n="resetSeed">Herstel standaard 2026–2027 gegevens</button>
+        <details class="settings-card settings-disclosure">
+          <summary class="disclosure-summary" data-i18n="backupTitle">Back-up &amp; Export</summary>
+          <div class="disclosure-body">
+            <div class="btn-stack">
+              <button id="btn-export-csv" class="btn btn-outline btn-block" data-i18n="exportCsv">Exporteer jaar naar Excel (CSV)</button>
+              <button id="btn-export-json" class="btn btn-outline btn-block" data-i18n="exportJson">Download volledige back-up (JSON)</button>
+              <label class="btn btn-outline btn-block file-btn">
+                <span data-i18n="importJson">Herstel back-up (JSON)</span>
+                <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+              </label>
+              <button id="btn-reset-seed" class="btn btn-danger-outline btn-block" data-i18n="resetSeed">Herstel standaard 2026–2027 gegevens</button>
+            </div>
           </div>
-        </div>
+        </details>
 
-        <div class="settings-card install-card">
-          <h3 class="card-title" data-i18n="installTitle">Op je gsm installeren</h3>
-          <p class="small-muted" data-i18n="installIos"><strong>iPhone (Safari):</strong> Tik op het Deel-icoon onderaan en kies <em>Zet op beginscherm</em>.</p>
-          <p class="small-muted" data-i18n="installAndroid"><strong>Android (Chrome):</strong> Tik op het menu (⋮) en kies <em>App installeren</em> of <em>Toevoegen aan startscherm</em>.</p>
-        </div>
+        <details class="settings-card settings-disclosure install-card">
+          <summary class="disclosure-summary" data-i18n="installTitle">Op je gsm installeren</summary>
+          <div class="disclosure-body">
+            <p class="small-muted" data-i18n="installIos"><strong>iPhone (Safari):</strong> Tik op het Deel-icoon onderaan en kies <em>Zet op beginscherm</em>.</p>
+            <p class="small-muted" data-i18n="installAndroid"><strong>Android (Chrome):</strong> Tik op het menu (⋮) en kies <em>App installeren</em> of <em>Toevoegen aan startscherm</em>.</p>
+          </div>
+        </details>
       </section>
     </main>
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Hoofdnavigatie">
-      <button class="nav-item active" data-tab="calendar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <button class="nav-item active" data-tab="calendar" aria-current="page">
+        <span class="nav-icon-wrap" aria-hidden="true">
+          <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v2H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm15 9v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-8h20ZM7.5 14a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm4.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm4.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"/></svg>
+        </span>
         <span data-i18n="tabCalendar">Kalender</span>
       </button>
       <button class="nav-item" data-tab="overview">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+        <span class="nav-icon-wrap" aria-hidden="true">
+          <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+          <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 2a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3H7Zm1 6a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H9a1 1 0 0 1-1-1Zm0 4a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H9a1 1 0 0 1-1-1Zm1 3a1 1 0 1 0 0 2h4a1 1 0 1 0 0-2H9Z"/></svg>
+        </span>
         <span data-i18n="tabOverview">Overzicht</span>
       </button>
       <button class="nav-item" data-tab="holidays">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span class="nav-icon-wrap" aria-hidden="true">
+          <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 .9.56l2.82 5.71 6.3.92a1 1 0 0 1 .55 1.7l-4.56 4.45 1.08 6.28a1 1 0 0 1-1.45 1.05L12 19.71l-5.64 2.96a1 1 0 0 1-1.45-1.05l1.08-6.28-4.56-4.45a1 1 0 0 1 .55-1.7l6.3-.92 2.82-5.71A1 1 0 0 1 12 2Z"/></svg>
+        </span>
         <span data-i18n="tabHolidays">Feestdagen</span>
       </button>
       <button class="nav-item" data-tab="settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="nav-icon-wrap" aria-hidden="true">
+          <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.325 2.317a1.724 1.724 0 0 1 3.35 0 1.724 1.724 0 0 0 2.573 1.066 1.724 1.724 0 0 1 2.369 2.369 1.724 1.724 0 0 0 1.066 2.573 1.724 1.724 0 0 1 0 3.35 1.724 1.724 0 0 0-1.066 2.573 1.724 1.724 0 0 1-2.369 2.369 1.724 1.724 0 0 0-2.573 1.066 1.724 1.724 0 0 1-3.35 0 1.724 1.724 0 0 0-2.573-1.066 1.724 1.724 0 0 1-2.369-2.369 1.724 1.724 0 0 0-1.066-2.573 1.724 1.724 0 0 1 0-3.35 1.724 1.724 0 0 0 1.066-2.573 1.724 1.724 0 0 1 2.369-2.369 1.724 1.724 0 0 0 2.573-1.066ZM12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Z"/></svg>
+        </span>
         <span data-i18n="tabSettings">Instellingen</span>
       </button>
     </nav>
