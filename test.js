@@ -149,6 +149,21 @@ test('App boots cleanly in Auth-Protected Cloud Mode (hides app until signed in)
   assert.strictEqual(els['auth-gate'].hidden, false, 'Auth gate must be visible when signed out');
   assert.strictEqual(els['app'].hidden, true, 'App shell must be hidden when signed out');
   assert.strictEqual(typeof els['btn-close-sheet']._ev_click, 'function');
+
+  // Verify 6-row (42-day) calendar grid with other-month cells & aria-labels
+  const cellMatches = els['calendar-grid'].innerHTML.match(/data-date="/g) || [];
+  assert.strictEqual(cellMatches.length, 42, 'Calendar must always render exactly 42 cells (6 rows)');
+  assert.ok(els['calendar-grid'].innerHTML.includes('other-month'), 'Calendar must mark adjacent-month days');
+  assert.ok(els['calendar-grid'].innerHTML.includes('aria-label='), 'Calendar days must have aria-label for screen readers');
+});
+
+test('iOS PWA status bar & body background match solid #0f766e and SW is network-first', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
+  const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
+  assert.ok(html.includes('content="black-translucent"'));
+  assert.ok(/body\s*\{[\s\S]*?background:\s*#0f766e/.test(css));
+  assert.ok(sw.includes('fetch(event.request)'));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);

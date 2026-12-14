@@ -4,6 +4,7 @@
 
   const STORAGE_KEY = 'verlof_kaatje_data_v1';
   const DIRTY_KEY = 'verlof_kaatje_dirty_v1';
+  const LAST_SYNC_KEY = 'verlof_kaatje_last_sync_v1';
   const S = window.VerlofSchedule;
   const Sync = window.VerlofSync;
 
@@ -118,7 +119,9 @@
       syncNowBtn: 'Nu synchroniseren',
       signOutBtn: 'Uitloggen',
       syncLocalOnly: 'Lokale modus (opgeslagen op dit toestel). Vul config.js in met je Supabase gegevens voor privé-login en automatische sync tussen gsm’s.',
-      syncConnected: (email) => `Ingelogd als ${email}. Wijzigingen worden automatisch gesynchroniseerd.`,
+      syncConnected: (email, lastSync) =>
+        `Ingelogd als ${email}. Wijzigingen synchroniseren automatisch.` + (lastSync ? ` Laatst gesynct: ${lastSync}.` : ''),
+      bookedBanner: (h) => `✓ Verlof gepland op deze dag (-${fmtH(h)})`,
       syncDone: 'Gesynchroniseerd ✓',
       syncOffline: 'Offline — lokaal opgeslagen'
     },
@@ -232,7 +235,9 @@
       syncNowBtn: 'Sync now',
       signOutBtn: 'Sign out',
       syncLocalOnly: 'Local mode (saved on this device). Fill in config.js with your Supabase details for private login and live sync across phones.',
-      syncConnected: (email) => `Signed in as ${email}. Changes sync automatically.`,
+      syncConnected: (email, lastSync) =>
+        `Signed in as ${email}. Changes sync automatically.` + (lastSync ? ` Last synced: ${lastSync}.` : ''),
+      bookedBanner: (h) => `✓ Leave booked on this day (-${fmtH(h)})`,
       syncDone: 'Synced ✓',
       syncOffline: 'Offline — saved locally'
     }
@@ -312,6 +317,16 @@
     }, 500);
   }
 
+  function recordLastSync() {
+    try {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      localStorage.setItem(LAST_SYNC_KEY, `${hh}:${mm}`);
+    } catch {}
+    updateAuthUI();
+  }
+
   async function pushToCloud() {
     if (!Sync || !Sync.isConfigured() || !Sync.isSignedIn()) return;
     setSyncPill('syncing');
@@ -319,6 +334,7 @@
       await Sync.push(state);
       setDirty(false);
       setSyncPill('ok');
+      recordLastSync();
     } catch (err) {
       if (err && err.message === 'AUTH_REQUIRED') {
         updateAuthUI();
@@ -351,6 +367,7 @@
         setDirty(false);
       }
       setSyncPill('ok');
+      recordLastSync();
       if (showFeedback) showToast(t('syncDone'));
     } catch (err) {
       if (err && err.message === 'AUTH_REQUIRED') {
@@ -379,8 +396,9 @@
     }
 
     if (statusText) {
+      const lastSync = localStorage.getItem(LAST_SYNC_KEY) || '';
       statusText.textContent = signedIn
-        ? t('syncConnected')(Sync.getUserEmail())
+        ? t('syncConnected')(Sync.getUserEmail(), lastSync)
         : t('syncLocalOnly');
     }
     if (accActions) accActions.hidden = !signedIn;
@@ -625,7 +643,7 @@
       }
 
       html += `
-        <button class="${classes.join(' ')}" data-date="${iso}" type="button">
+        <button class="${classes.join(' ')}" data-date="${iso}" aria-label="${fmtDateNice(iso)}" type="button">
           ${hasOt ? '<span class="ot-dot" aria-hidden="true"></span>' : ''}
           <span class="day-num">${d}</span>
           <span class="day-sub">${sub}</span>
@@ -780,10 +798,12 @@
   function openSheet(html) {
     document.getElementById('sheet-body').innerHTML = html;
     document.getElementById('sheet-backdrop').hidden = false;
+    if (document.body && document.body.classList) document.body.classList.add('sheet-open');
   }
 
   function closeSheet() {
     document.getElementById('sheet-backdrop').hidden = true;
+    if (document.body && document.body.classList) document.body.classList.remove('sheet-open');
   }
 
   const OT_PRESETS = [1, 2, 3.5, 3.8, 4, 5.2, 9];
@@ -847,6 +867,7 @@
         return `<button type="button" class="btn btn-outline btn-block" data-use-sunday="${sh.date}" style="border-color: #fda4af; color: #be123c; background: #fff1f2;">${t('useSundayHol')(sName)}</button>`;
       }).join('');
       leaveSection = `
+        ${existingLeave ? `<div class="alert-box alert-booked">${t('bookedBanner')(existingLeave.hours)}</div>` : ''}
         <div class="btn-stack" style="margin-bottom: 12px;">
           <button id="btn-full-leave" class="btn btn-primary btn-block" type="button">
             ${t('fullDayLeave')} (-${fmtH(info.scheduledHours)})

@@ -73,7 +73,7 @@ body {
 .top-header {
   background: #0f766e;
   color: #ffffff;
-  padding: calc(8px + var(--safe-top)) 14px 12px;
+  padding: calc(18px + var(--safe-top)) 14px 12px;
   border-bottom-left-radius: 20px;
   border-bottom-right-radius: 20px;
   box-shadow: 0 4px 16px rgba(15, 118, 110, 0.2);
@@ -1205,6 +1205,23 @@ input:focus {
 
 .sync-pill.error {
   background: rgba(248, 113, 113, 0.35);
+}
+
+body.sheet-open {
+  overflow: hidden;
+}
+
+@media (min-width: 560px) {
+  body {
+    background: var(--bg);
+  }
+}
+
+.alert-booked {
+  background: var(--primary-soft-2);
+  border: 1px solid #99f6e4;
+  color: #0f766e;
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
