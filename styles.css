@@ -87,17 +87,21 @@ html, body {
   gap: 8px;
 }
 
-.brand-badge {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 18px;
-  line-height: 1;
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: block;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.auth-logo-img {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 15px;
+  display: block;
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.28);
 }
 
 .brand-title {
@@ -274,7 +278,9 @@ html, body {
 /* Main Content */
 .main-content {
   flex: 1;
-  padding: 8px 12px calc(72px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px calc(70px + var(--safe-bottom));
 }
 
 .view {
@@ -283,6 +289,12 @@ html, body {
 
 .view.active {
   display: block;
+}
+
+#view-calendar.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 /* Month Bar */
@@ -342,6 +354,9 @@ html, body {
   border-radius: var(--radius);
   padding: 8px 8px 10px;
   box-shadow: var(--shadow);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .weekdays-row {
@@ -366,19 +381,21 @@ html, body {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  grid-auto-rows: 1fr;
+  gap: 5px;
+  flex: 1;
 }
 
 .day-cell {
-  height: 50px;
-  border-radius: 11px;
+  min-height: 54px;
+  border-radius: 12px;
   border: 1px solid transparent;
   background: var(--surface);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3px 2px;
+  padding: 4px 2px;
   cursor: pointer;
   position: relative;
   transition: transform 0.1s ease, background 0.15s ease;
