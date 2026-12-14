@@ -2,8 +2,10 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self';" />
   <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Verlof" />
@@ -57,7 +59,7 @@
       </div>
 
       <div class="dashboard-grid">
-        <div class="dash-card dash-card-leave" id="card-leave-dash">
+        <button class="dash-card dash-card-leave" id="card-leave-dash" type="button">
           <div class="dash-top">
             <span class="balance-label" data-i18n="remainingLeave">Resterend verlof</span>
           </div>
@@ -66,7 +68,7 @@
           <div class="progress-track" aria-hidden="true">
             <div id="balance-progress" class="progress-fill" style="width: 79%"></div>
           </div>
-        </div>
+        </button>
 
         <button id="pill-overtime" class="dash-card dash-card-ot" type="button">
           <div class="dash-top">
@@ -240,7 +242,10 @@
   <!-- Modal Backdrop & Bottom Sheet -->
   <div id="sheet-backdrop" class="sheet-backdrop" hidden>
     <div id="sheet-content" class="bottom-sheet" role="dialog" aria-modal="true">
-      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-top-bar">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <button id="btn-close-sheet" class="sheet-close-btn" type="button" aria-label="Sluiten">✕</button>
+      </div>
       <div id="sheet-body"></div>
     </div>
   </div>

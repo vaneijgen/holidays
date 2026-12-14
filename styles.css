@@ -40,7 +40,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+html {
+  margin: 0;
+  padding: 0;
+  background: #0f766e;
+  height: 100%;
+}
+
+body {
   margin: 0;
   padding: 0;
   background: var(--bg);
@@ -49,6 +56,7 @@ html, body {
   font-size: 15px;
   line-height: 1.4;
   overscroll-behavior-y: none;
+  min-height: 100%;
 }
 
 .app-shell {
@@ -63,14 +71,13 @@ html, body {
 
 /* Header */
 .top-header {
-  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+  background: linear-gradient(180deg, #0f766e 0%, #115e59 100%);
   color: #ffffff;
-  padding: calc(8px + var(--safe-top)) 14px 12px;
+  padding: calc(10px + var(--safe-top)) 14px 12px;
   border-bottom-left-radius: 20px;
   border-bottom-right-radius: 20px;
   box-shadow: 0 4px 16px rgba(15, 118, 110, 0.2);
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 20;
 }
 
@@ -831,9 +838,15 @@ input[type="password"] {
   border: 1.5px solid var(--border);
   border-radius: 10px;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text);
   background: #f8fafc;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 input:focus {
@@ -872,12 +885,11 @@ input:focus {
   transform: translateX(-50%);
   width: 100%;
   max-width: 520px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
+  background: #ffffff;
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 6px 4px calc(6px + var(--safe-bottom));
+  padding: 6px 4px max(8px, var(--safe-bottom));
   z-index: 30;
 }
 
@@ -933,12 +945,42 @@ input:focus {
   animation: slideUp 0.2s ease;
 }
 
+.sheet-top-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  margin-bottom: 8px;
+}
+
 .sheet-handle {
   width: 40px;
   height: 4px;
   border-radius: 999px;
   background: #cbd5e1;
-  margin: 0 auto 14px;
+}
+
+.sheet-close-btn {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #f1f5f9;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet-close-btn:active {
+  background: #e2e8f0;
 }
 
 .sheet-title {
@@ -1149,4 +1191,11 @@ input:focus {
 
 .sync-pill.error {
   background: rgba(248, 113, 113, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

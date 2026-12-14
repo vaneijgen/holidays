@@ -1,4 +1,4 @@
-const CACHE_NAME = 'verlof-kaatje-v9';
+const CACHE_NAME = 'verlof-kaatje-v11';
 const ASSETS = [
   './',
   './index.html',

@@ -1,14 +1,24 @@
-/* Lightweight Supabase Auth + Cloud Sync (Zero dependencies, works offline) */
+/* Lightweight Supabase Auth + Cloud Sync (Zero dependencies, timeout-safe, race-free refresh) */
 (function (global) {
   'use strict';
 
   const SESSION_KEY = 'verlof_kaatje_session_v1';
+  const REQUEST_TIMEOUT_MS = 10000;
+  let refreshPromise = null;
 
   function getConfig() {
     const cfg = global.VERLOF_CONFIG || {};
     const url = (cfg.supabaseUrl || '').trim().replace(/\/+$/, '');
     const key = (cfg.supabaseAnonKey || '').trim();
     return { url, key, enabled: Boolean(url && key) };
+  }
+
+  function fetchWithTimeout(url, options) {
+    if (typeof AbortController === 'undefined') return fetch(url, options);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+    return fetch(url, Object.assign({}, options, { signal: ctrl.signal }))
+      .finally(() => clearTimeout(timer));
   }
 
   function loadSession() {
@@ -43,7 +53,7 @@
     const { url, key, enabled } = getConfig();
     if (!enabled) throw new Error('Supabase is not configured');
 
-    const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    const res = await fetchWithTimeout(`${url}/auth/v1/token?grant_type=password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -69,41 +79,55 @@
 
   async function refreshSessionIfNeeded() {
     const { url, key } = getConfig();
-    let sess = loadSession();
+    const sess = loadSession();
     if (!sess) return null;
     if (Date.now() < (sess.expires_at || 0)) return sess;
     if (!sess.refresh_token) return null;
 
-    const res = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': key
-      },
-      body: JSON.stringify({ refresh_token: sess.refresh_token })
-    });
+    // Deduplicate concurrent token refreshes to prevent refresh-token rotation races
+    if (refreshPromise) return refreshPromise;
 
-    if (!res.ok) {
-      saveSession(null);
-      return null;
-    }
+    refreshPromise = (async () => {
+      try {
+        const res = await fetchWithTimeout(`${url}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': key
+          },
+          body: JSON.stringify({ refresh_token: sess.refresh_token })
+        });
 
-    const body = await res.json();
-    sess = {
-      access_token: body.access_token,
-      refresh_token: body.refresh_token || sess.refresh_token,
-      expires_at: Date.now() + ((body.expires_in || 3600) - 60) * 1000,
-      user: body.user || sess.user
-    };
-    saveSession(sess);
-    return sess;
+        if (!res.ok) {
+          saveSession(null);
+          return null;
+        }
+
+        const body = await res.json();
+        const next = {
+          access_token: body.access_token,
+          refresh_token: body.refresh_token || sess.refresh_token,
+          expires_at: Date.now() + ((body.expires_in || 3600) - 60) * 1000,
+          user: body.user || sess.user
+        };
+        saveSession(next);
+        return next;
+      } catch {
+        // Network error / timeout: keep existing session so user isn't logged out offline
+        throw new Error('NETWORK_ERROR');
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+
+    return refreshPromise;
   }
 
   async function signOut() {
     const { url, key, enabled } = getConfig();
     const sess = loadSession();
     if (enabled && sess && sess.access_token) {
-      fetch(`${url}/auth/v1/logout`, {
+      fetchWithTimeout(`${url}/auth/v1/logout`, {
         method: 'POST',
         headers: {
           'apikey': key,
@@ -120,7 +144,7 @@
     const sess = await refreshSessionIfNeeded();
     if (!sess) throw new Error('AUTH_REQUIRED');
 
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       `${url}/rest/v1/verlof_state?select=data,updated_at&user_id=eq.${encodeURIComponent(sess.user.id)}`,
       {
         method: 'GET',
@@ -149,7 +173,7 @@
     if (!sess) throw new Error('AUTH_REQUIRED');
 
     const updatedAt = new Date().toISOString();
-    const res = await fetch(`${url}/rest/v1/verlof_state`, {
+    const res = await fetchWithTimeout(`${url}/rest/v1/verlof_state`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

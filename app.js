@@ -3,6 +3,7 @@
   'use strict';
 
   const STORAGE_KEY = 'verlof_kaatje_data_v1';
+  const DIRTY_KEY = 'verlof_kaatje_dirty_v1';
   const S = window.VerlofSchedule;
   const Sync = window.VerlofSync;
 
@@ -244,7 +245,15 @@
   let activeSubTab = 'leave';
   let toastTimer = null;
   let pushTimer = null;
-  let pendingPush = false;
+  let pendingPush = localStorage.getItem(DIRTY_KEY) === '1';
+
+  function setDirty(flag) {
+    pendingPush = Boolean(flag);
+    try {
+      if (pendingPush) localStorage.setItem(DIRTY_KEY, '1');
+      else localStorage.removeItem(DIRTY_KEY);
+    } catch {}
+  }
 
   function loadState() {
     try {
@@ -295,7 +304,7 @@
   }
 
   function scheduleCloudPush() {
-    pendingPush = true;
+    setDirty(true);
     setSyncPill('syncing');
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
@@ -308,7 +317,7 @@
     setSyncPill('syncing');
     try {
       await Sync.push(state);
-      pendingPush = false;
+      setDirty(false);
       setSyncPill('ok');
     } catch (err) {
       if (err && err.message === 'AUTH_REQUIRED') {
@@ -330,15 +339,16 @@
         if (!pendingPush || cloudTs >= localTs) {
           state = row.data;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          setDirty(false);
           renderAll();
         } else {
           await Sync.push(state);
-          pendingPush = false;
+          setDirty(false);
         }
       } else {
         // First time syncing: seed cloud with current local state
         await Sync.push(state);
-        pendingPush = false;
+        setDirty(false);
       }
       setSyncPill('ok');
       if (showFeedback) showToast(t('syncDone'));
@@ -407,6 +417,17 @@
       }
     }
     return map;
+  }
+
+  function getReplacementForRange(startISO, endISO) {
+    if (!startISO || !endISO) return {};
+    const y1 = Number(startISO.slice(0, 4));
+    const y2 = Number(endISO.slice(0, 4));
+    const combined = {};
+    for (let y = y1; y <= Math.min(y2, y1 + 2); y++) {
+      Object.assign(combined, getReplacementForMap(y));
+    }
+    return combined;
   }
 
   function getUnplannedSundayHolidays(year) {
@@ -1152,7 +1173,7 @@
       const s = startEl.value;
       const e = endEl.value;
       const sy = s ? Number(s.slice(0, 4)) : currentYear;
-      const res = S.calculateRange(s, e, state.schedule, getReplacementForMap(sy));
+      const res = S.calculateRange(s, e, state.schedule, getReplacementForRange(s, e));
       if (!s || !e || s > e || res.workDaysCount === 0) {
         prevEl.innerHTML = t('rangeEmpty');
         confirmBtn.disabled = true;
@@ -1160,11 +1181,11 @@
       }
       confirmBtn.disabled = false;
       const stats = getYearStats(sy);
-      const yd = getYearData(sy);
       let existingInRange = 0;
       for (const d of res.days) {
         if (d.leaveHoursRequired > 0) {
-          const ex = yd.leaves.find((l) => l.date === d.iso);
+          const dy = getYearData(Number(d.iso.slice(0, 4)));
+          const ex = dy.leaves.find((l) => l.date === d.iso);
           if (ex) existingInRange = S.round1(existingInRange + ex.hours);
         }
       }
@@ -1180,8 +1201,7 @@
     updatePreview();
 
     confirmBtn.addEventListener('click', () => {
-      const sy = Number(startEl.value.slice(0, 4));
-      const res = S.calculateRange(startEl.value, endEl.value, state.schedule, getReplacementForMap(sy));
+      const res = S.calculateRange(startEl.value, endEl.value, state.schedule, getReplacementForRange(startEl.value, endEl.value));
       const note = document.getElementById('range-note').value.trim();
       for (const d of res.days) {
         if (d.leaveHoursRequired > 0) {
@@ -1282,6 +1302,13 @@
   }
 
   // --- Export / Import ---
+  function sanitizeCsvCell(str) {
+    let s = String(str || '').replace(/"/g, '""');
+    // Prevent Excel CSV formula injection (=, +, -, @, tab, CR)
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s}"`;
+  }
+
   function exportCSV() {
     const yd = getYearData(currentYear);
     const stats = getYearStats(currentYear);
@@ -1295,10 +1322,10 @@
       'Type;Datum;Uren;Notitie'
     ];
     for (const l of [...yd.leaves].sort((a, b) => a.date.localeCompare(b.date))) {
-      lines.push(`Verlof;${l.date};-${l.hours};"${(l.note || '').replace(/"/g, '""')}"`);
+      lines.push(`Verlof;${l.date};-${l.hours};${sanitizeCsvCell(l.note)}`);
     }
     for (const o of [...yd.overtime].sort((a, b) => a.date.localeCompare(b.date))) {
-      lines.push(`Overuren;${o.date};${o.hours};"${(o.note || '').replace(/"/g, '""')}"`);
+      lines.push(`Overuren;${o.date};${o.hours};${sanitizeCsvCell(o.note)}`);
     }
     downloadFile(`verlof-kaatje-${currentYear}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
   }
@@ -1402,6 +1429,13 @@
     document.getElementById('sheet-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'sheet-backdrop') closeSheet();
     });
+    const closeSheetBtn = document.getElementById('btn-close-sheet');
+    if (closeSheetBtn) closeSheetBtn.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('sheet-backdrop').hidden) {
+        closeSheet();
+      }
+    });
 
     // Settings save
     document.getElementById('btn-save-settings').addEventListener('click', () => {
@@ -1433,7 +1467,20 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!parsed || !parsed.years || !parsed.schedule) throw new Error('bad');
+          if (
+            !parsed ||
+            typeof parsed !== 'object' ||
+            !parsed.years || typeof parsed.years !== 'object' || Array.isArray(parsed.years) ||
+            !parsed.schedule || typeof parsed.schedule !== 'object'
+          ) {
+            throw new Error('bad');
+          }
+          for (const yr of Object.keys(parsed.years)) {
+            const yObj = parsed.years[yr];
+            if (!yObj || !Array.isArray(yObj.leaves) || !Array.isArray(yObj.overtime)) {
+              throw new Error('bad year');
+            }
+          }
           saveState(parsed);
           renderAll();
           showToast(t('toastImportOk'));
@@ -1507,6 +1554,7 @@
       signOutBtn.addEventListener('click', async () => {
         await Sync.signOut();
         localStorage.removeItem(STORAGE_KEY);
+        setDirty(false);
         state = JSON.parse(JSON.stringify(window.VERLOF_SEED));
         updateAuthUI();
         renderAll();
@@ -1526,8 +1574,15 @@
     });
   }
 
-  // Register Service Worker for offline PWA support
+  // Register Service Worker for offline PWA support + seamless auto-update
   if ('serviceWorker' in navigator) {
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!swReloaded) {
+        swReloaded = true;
+        window.location.reload();
+      }
+    });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
