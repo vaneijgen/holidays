@@ -32,21 +32,21 @@
           <label for="auth-password" data-i18n="passwordLabel">Wachtwoord</label>
           <input id="auth-password" type="password" autocomplete="current-password" required placeholder="••••••••" />
         </div>
-        <div id="auth-error" class="auth-error" hidden></div>
+        <div id="auth-error" class="auth-error" role="alert" hidden></div>
         <button id="btn-auth-submit" class="btn btn-primary btn-block" type="submit" data-i18n="signInBtn">Inloggen</button>
       </form>
       <p class="auth-privacy" data-i18n="authPrivacy">Privé &amp; beveiligd — alleen zichtbaar na inloggen.</p>
     </div>
   </div>
 
-  <div id="app" class="app-shell">
+  <div id="app" class="app-shell" hidden>
     <!-- Top Header & Balance Summary -->
     <header class="top-header">
       <div class="header-row">
         <div class="brand">
           <img src="./icons/icon.svg" alt="" class="brand-icon" />
           <span class="brand-title" data-i18n="appTitle">Verlof K</span>
-          <button id="btn-sync-now" class="sync-pill" type="button" hidden title="Synchroniseren">↻</button>
+          <button id="btn-sync-now" class="sync-pill" type="button" hidden title="Synchroniseren" aria-label="Synchroniseren">↻</button>
         </div>
         <div class="header-controls">
           <div class="year-switcher" role="group" aria-label="Jaar">
@@ -100,7 +100,9 @@
 
         <div class="legend-card">
           <div class="legend-item"><span class="dot dot-leave"></span><span data-i18n="legLeave">Verlof</span></div>
+          <div class="legend-item"><span class="dot dot-leave-partial"></span><span data-i18n="legLeavePartial">Deels verlof</span></div>
           <div class="legend-item"><span class="dot dot-ot-off"></span><span data-i18n="legOtOff">Vrij (overuren)</span></div>
+          <div class="legend-item"><span class="dot dot-leave-ot"></span><span data-i18n="legLeaveOt">Verlof + overuren</span></div>
           <div class="legend-item"><span class="dot dot-ot-add"></span><span data-i18n="legOtAdd">+ Overuren</span></div>
           <div class="legend-item"><span class="dot dot-worksat"></span><span data-i18n="legWorkSat">Werkzat.</span></div>
           <div class="legend-item"><span class="dot dot-holiday-work"></span><span data-i18n="legHolWork">Feestdag</span></div>
@@ -213,7 +215,7 @@
                 <span data-i18n="importJson">Herstel back-up (JSON)</span>
                 <input id="input-import-json" type="file" accept="application/json,.json" hidden />
               </label>
-              <button id="btn-reset-seed" class="btn btn-danger-outline btn-block" data-i18n="resetSeed">Herstel standaard 2026–2027 gegevens</button>
+              <button id="btn-reset-seed" class="btn btn-danger-outline btn-block" data-i18n="resetSeed">Alle gegevens wissen</button>
             </div>
           </div>
         </details>
@@ -263,7 +265,7 @@
 
   <!-- Modal Backdrop & Bottom Sheet -->
   <div id="sheet-backdrop" class="sheet-backdrop" hidden>
-    <div id="sheet-content" class="bottom-sheet" role="dialog" aria-modal="true">
+    <div id="sheet-content" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <div class="sheet-top-bar">
         <div class="sheet-handle" aria-hidden="true"></div>
         <button id="btn-close-sheet" class="sheet-close-btn" type="button" aria-label="Sluiten">✕</button>

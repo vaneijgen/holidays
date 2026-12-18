@@ -27,7 +27,9 @@
       overtime: 'Overuren',
       today: 'Vandaag',
       legLeave: 'Verlof',
+      legLeavePartial: 'Deels verlof',
       legOtOff: 'Vrij (overuren)',
+      legLeaveOt: 'Verlof + overuren',
       legOtAdd: '+ Overuren',
       legWorkSat: 'Werkzat.',
       legHolWork: 'Feestdag',
@@ -59,7 +61,7 @@
       exportCsv: 'Exporteer jaar naar Excel (CSV)',
       exportJson: 'Download volledige back-up (JSON)',
       importJson: 'Herstel back-up (JSON)',
-      resetSeed: 'Herstel standaard 2026–2027 gegevens',
+      resetSeed: 'Alle gegevens wissen',
       installTitle: 'Op je gsm installeren',
       installIos: '<strong>iPhone (Safari):</strong> Tik op het Deel-icoon onderaan en kies <em>Zet op beginscherm</em>.',
       installAndroid: '<strong>Android (Chrome):</strong> Tik op het menu (⋮) en kies <em>App installeren</em> of <em>Toevoegen aan startscherm</em>.',
@@ -97,6 +99,10 @@
         `<div class="range-preview-total">${fmtH(hrs)} verlof (${days} werkdagen)</div>` +
         (hols > 0 ? `<div>Incl. ${hols} feestdag(en) (0 u aangerekend)</div>` : '') +
         `<div>Resterend na boeking: <strong>${fmtH(rem)}</strong></div>`,
+      rangeSummaryMulti: (days, hrs, hols, perYearLines) =>
+        `<div class="range-preview-total">${fmtH(hrs)} verlof (${days} werkdagen)</div>` +
+        (hols > 0 ? `<div>Incl. ${hols} feestdag(en) (0 u aangerekend)</div>` : '') +
+        perYearLines.map((l) => `<div>Resterend ${l.year}: <strong>${fmtH(l.rem)}</strong></div>`).join(''),
       daysCount: (n) => `${n} ${n === 1 ? 'dag' : 'dagen'}`,
       noLeaves: 'Nog geen verlofdagen gepland in dit jaar.',
       noOvertime: 'Nog geen overuren geregistreerd in dit jaar.',
@@ -109,7 +115,7 @@
       toastRangeBooked: (n, h) => `${n} dagen gepland (-${fmtH(h)})`,
       toastImportOk: 'Back-up hersteld!',
       toastImportErr: 'Ongeldig back-upbestand',
-      confirmReset: 'Alle wijzigingen wissen en de standaard gegevens herstellen?',
+      confirmReset: 'Alle wijzigingen wissen en opnieuw beginnen met een leeg overzicht?',
       partialTag: 'Deels',
       authSub: 'Log in om je verlofuren en overuren te bekijken en te synchroniseren.',
       emailLabel: 'E-mailadres',
@@ -125,7 +131,15 @@
         `Ingelogd als ${email}. Wijzigingen synchroniseren automatisch.` + (lastSync ? ` Laatst gesynct: ${lastSync}.` : ''),
       bookedBanner: (h) => `✓ Verlof gepland op deze dag (-${fmtH(h)})`,
       syncDone: 'Gesynchroniseerd ✓',
-      syncOffline: 'Offline — lokaal opgeslagen'
+      syncOffline: 'Offline — lokaal opgeslagen',
+      syncLabel: 'Synchroniseren',
+      syncLabelBusy: 'Bezig met synchroniseren',
+      syncLabelError: 'Synchronisatie mislukt — tik om opnieuw te proberen',
+      authFailed: 'Inloggen mislukt',
+      otNotePlaceholder: 'Workshop, extra zaterdag...',
+      rangeNotePlaceholder: 'Zomervakantie...',
+      confirmSignOutDirty: 'Je hebt nog niet-gesynchroniseerde wijzigingen. Toch uitloggen?',
+      updateReady: 'Update beschikbaar — wordt toegepast na sluiten'
     },
     en: {
       appTitle: 'Holiday K',
@@ -145,7 +159,9 @@
       overtime: 'Overtime',
       today: 'Today',
       legLeave: 'Leave',
+      legLeavePartial: 'Partial leave',
       legOtOff: 'Off (overtime)',
+      legLeaveOt: 'Leave + overtime',
       legOtAdd: '+ Overtime',
       legWorkSat: 'Work Sat',
       legHolWork: 'Holiday',
@@ -177,7 +193,7 @@
       exportCsv: 'Export year to Excel (CSV)',
       exportJson: 'Download full backup (JSON)',
       importJson: 'Restore backup (JSON)',
-      resetSeed: 'Reset to default 2026–2027 data',
+      resetSeed: 'Clear all data',
       installTitle: 'Install on your phone',
       installIos: '<strong>iPhone (Safari):</strong> Tap the Share button and choose <em>Add to Home Screen</em>.',
       installAndroid: '<strong>Android (Chrome):</strong> Tap the menu (⋮) and choose <em>Install app</em> or <em>Add to Home screen</em>.',
@@ -215,6 +231,10 @@
         `<div class="range-preview-total">${fmtH(hrs)} leave (${days} work days)</div>` +
         (hols > 0 ? `<div>Includes ${hols} public holiday(s) (0h used)</div>` : '') +
         `<div>Remaining after booking: <strong>${fmtH(rem)}</strong></div>`,
+      rangeSummaryMulti: (days, hrs, hols, perYearLines) =>
+        `<div class="range-preview-total">${fmtH(hrs)} leave (${days} work days)</div>` +
+        (hols > 0 ? `<div>Includes ${hols} public holiday(s) (0h used)</div>` : '') +
+        perYearLines.map((l) => `<div>Remaining ${l.year}: <strong>${fmtH(l.rem)}</strong></div>`).join(''),
       daysCount: (n) => `${n} ${n === 1 ? 'day' : 'days'}`,
       noLeaves: 'No leave days planned for this year yet.',
       noOvertime: 'No overtime entries for this year yet.',
@@ -243,7 +263,15 @@
         `Signed in as ${email}. Changes sync automatically.` + (lastSync ? ` Last synced: ${lastSync}.` : ''),
       bookedBanner: (h) => `✓ Leave booked on this day (-${fmtH(h)})`,
       syncDone: 'Synced ✓',
-      syncOffline: 'Offline — saved locally'
+      syncOffline: 'Offline — saved locally',
+      syncLabel: 'Sync',
+      syncLabelBusy: 'Syncing',
+      syncLabelError: 'Sync failed — tap to retry',
+      authFailed: 'Sign in failed',
+      otNotePlaceholder: 'Workshop, extra Saturday...',
+      rangeNotePlaceholder: 'Summer holiday...',
+      confirmSignOutDirty: 'You have unsynced changes. Sign out anyway?',
+      updateReady: 'Update ready — will apply when closed'
     }
   };
 
@@ -255,6 +283,20 @@
   let toastTimer = null;
   let pushTimer = null;
   let pendingPush = localStorage.getItem(DIRTY_KEY) === '1';
+  let lastFocusedEl = null;
+  let pendingReload = false;
+
+  function parseDec(val) {
+    const n = parseFloat(String(val).replace(',', '.'));
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function makeOtId() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return 'ot-' + crypto.randomUUID();
+    }
+    return 'ot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+  }
 
   function setDirty(flag) {
     pendingPush = Boolean(flag);
@@ -304,11 +346,17 @@
     if (mode === 'syncing') {
       pill.textContent = '↻ …';
       pill.classList.add('syncing');
+      pill.setAttribute('aria-label', t('syncLabelBusy'));
+      pill.title = t('syncLabelBusy');
     } else if (mode === 'error') {
       pill.textContent = '⚠';
       pill.classList.add('error');
+      pill.setAttribute('aria-label', t('syncLabelError'));
+      pill.title = t('syncLabelError');
     } else {
       pill.textContent = '✓';
+      pill.setAttribute('aria-label', t('syncLabel'));
+      pill.title = t('syncLabel');
     }
   }
 
@@ -411,17 +459,26 @@
 
   state = loadState();
 
+  // Pure read: never mutates state or triggers a cloud push when merely browsing a year
   function getYearData(year) {
+    const k = String(year);
+    const existing = state.years[k];
+    if (existing) {
+      if (!existing.holidayReplacements) {
+        return Object.assign({}, existing, { holidayReplacements: {} });
+      }
+      return existing;
+    }
+    return { budget: 121.0, overtimeCarry: 0.0, holidayReplacements: {}, leaves: [], overtime: [] };
+  }
+
+  // Call only when mutating a year's records
+  function ensureYearData(year) {
     const k = String(year);
     if (!state.years[k]) {
       state.years[k] = { budget: 121.0, overtimeCarry: 0.0, holidayReplacements: {}, leaves: [], overtime: [] };
-      saveState();
     } else if (!state.years[k].holidayReplacements) {
-      const seedYr = window.VERLOF_SEED && window.VERLOF_SEED.years && window.VERLOF_SEED.years[k];
-      state.years[k].holidayReplacements = seedYr && seedYr.holidayReplacements
-        ? Object.assign({}, seedYr.holidayReplacements)
-        : {};
-      saveState();
+      state.years[k].holidayReplacements = {};
     }
     return state.years[k];
   }
@@ -483,8 +540,7 @@
   }
 
   function fmtShortH(n) {
-    const r = S.round1(n);
-    const s = Number.isInteger(r) ? String(r) : String(r);
+    const s = String(S.round1(n));
     return (state.lang === 'nl' ? s.replace('.', ',') : s) + t('unit');
   }
 
@@ -569,8 +625,10 @@
     document.getElementById('month-title').textContent = `${monthNames[currentMonth]} ${currentYear}`;
 
     const wdRow = document.getElementById('weekdays-row');
+    const sch = state.schedule || S.DEFAULT_SCHEDULE;
+    const dowKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
     wdRow.innerHTML = t('weekdaysShort')
-      .map((w, idx) => `<div class="weekday-label ${idx === 2 || idx === 6 ? 'free-col' : ''}">${w}</div>`)
+      .map((w, idx) => `<div class="weekday-label ${!(Number(sch[dowKeys[idx]]) > 0) ? 'free-col' : ''}">${w}</div>`)
       .join('');
 
     const grid = document.getElementById('calendar-grid');
@@ -619,40 +677,55 @@
       if (isOtherMonth) classes.push('other-month');
       if (iso === todayISO) classes.push('is-today');
 
+      const statusParts = [];
       if (leave && hasOt && otNet < 0) {
         classes.push('leave-and-ot');
         sub = `-${fmtShortH(S.round1(leave.hours + Math.abs(otNet)))}`;
+        statusParts.push(`${t('legLeave')} -${fmtH(leave.hours)}, ${t('legOtOff')} ${fmtH(otNet)}`);
       } else if (leave) {
         const isPartial = info.scheduledHours > 0 && leave.hours < info.scheduledHours;
         classes.push(isPartial ? 'leave-partial' : 'leave-full');
         sub = `-${fmtShortH(leave.hours)}`;
+        statusParts.push(`${isPartial ? t('legLeavePartial') : t('legLeave')} -${fmtH(leave.hours)}`);
       } else if (info.replacementFor) {
         classes.push('holiday-replacement');
         sub = t('replShort');
+        statusParts.push(state.lang === 'nl' ? info.replacementFor.nl : info.replacementFor.en);
       } else if (hasOt) {
         classes.push(otNet < 0 ? 'ot-off' : 'ot-add');
         sub = `${otNet >= 0 ? '+' : ''}${fmtShortH(otNet)}`;
+        statusParts.push(`${t('overtime')} ${otNet >= 0 ? '+' : ''}${fmtH(otNet)}`);
       } else if (info.isHolidayOnWorkDay) {
         classes.push('holiday-work');
         sub = '★';
+        statusParts.push(state.lang === 'nl' ? info.holiday.nl : info.holiday.en);
       } else if (info.isHolidayOnSunday) {
         classes.push('holiday-sunday');
         sub = '★';
+        statusParts.push(state.lang === 'nl' ? info.holiday.nl : info.holiday.en);
       } else if (info.isHolidayOnFreeDay) {
         classes.push('holiday-free');
         sub = '★';
+        statusParts.push(state.lang === 'nl' ? info.holiday.nl : info.holiday.en);
       } else if (info.isWorkSat) {
         classes.push('work-sat');
         sub = fmtShortH(info.scheduledHours);
+        statusParts.push(`${t('workSatSub')} ${fmtH(info.scheduledHours)}`);
       } else if (info.isWorkDay) {
         classes.push('work-day');
         sub = fmtShortH(info.scheduledHours);
+        statusParts.push(`${t('workDaySub')} ${fmtH(info.scheduledHours)}`);
       } else {
         classes.push('free-day');
+        statusParts.push(t('freeDaySub'));
       }
+      if (hasOt && leave) {
+        statusParts.push(`${t('overtime')} ${otNet >= 0 ? '+' : ''}${fmtH(otNet)}`);
+      }
+      const ariaLabel = `${fmtDateNice(iso)}${statusParts.length ? ', ' + statusParts.join(', ') : ''}`;
 
       html += `
-        <button class="${classes.join(' ')}" data-date="${iso}" aria-label="${fmtDateNice(iso)}" type="button">
+        <button class="${classes.join(' ')}" data-date="${iso}" aria-label="${escapeHtml(ariaLabel)}" type="button">
           ${hasOt ? '<span class="ot-dot" aria-hidden="true"></span>' : ''}
           <span class="day-num">${d}</span>
           <span class="day-sub">${sub}</span>
@@ -685,13 +758,13 @@
         if (isPartial) subParts.push(`${t('partialTag')} (${fmtH(item.hours)} / ${fmtH(info.scheduledHours)})`);
         if (item.note) subParts.push(escapeHtml(item.note));
         return `
-          <div class="entry-card" data-open-date="${item.date}">
+          <button type="button" class="entry-card" data-open-date="${item.date}">
             <div class="entry-left">
               <span class="entry-title">${fmtDateNice(item.date)}</span>
               ${subParts.length ? `<span class="entry-sub">${subParts.join(' · ')}</span>` : ''}
             </div>
             <span class="entry-badge badge-leave">-${fmtH(item.hours)}</span>
-          </div>
+          </button>
         `;
       }).join('');
 
@@ -713,13 +786,13 @@
         const badgeCls = pos ? 'badge-ot-pos' : 'badge-ot-neg';
         const sign = pos ? '+' : '';
         return `
-          <div class="entry-card" data-ot-id="${item.id}">
+          <button type="button" class="entry-card" data-ot-id="${item.id}">
             <div class="entry-left">
               <span class="entry-title">${fmtDateNice(item.date)}</span>
               ${item.note ? `<span class="entry-sub">${escapeHtml(item.note)}</span>` : ''}
             </div>
             <span class="entry-badge ${badgeCls}">${sign}${fmtH(item.hours)}</span>
-          </div>
+          </button>
         `;
       }).join('');
 
@@ -763,13 +836,13 @@
       }
 
       return `
-        <div class="entry-card" data-hol-date="${h.date}">
+        <button type="button" class="entry-card" data-hol-date="${h.date}">
           <div class="entry-left">
-            <span class="entry-title">${name}</span>
+            <span class="entry-title">${escapeHtml(name)}</span>
             <span class="entry-sub">${fmtDateNice(h.date)}</span>
           </div>
           ${badge}
-        </div>
+        </button>
       `;
     }).join('');
 
@@ -805,14 +878,25 @@
 
   // --- Bottom Sheet Helpers ---
   function openSheet(html) {
+    lastFocusedEl = document.activeElement || null;
     document.getElementById('sheet-body').innerHTML = html;
     document.getElementById('sheet-backdrop').hidden = false;
     if (document.body && document.body.classList) document.body.classList.add('sheet-open');
+    const closeBtn = document.getElementById('btn-close-sheet');
+    if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus();
   }
 
   function closeSheet() {
     document.getElementById('sheet-backdrop').hidden = true;
     if (document.body && document.body.classList) document.body.classList.remove('sheet-open');
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      try { lastFocusedEl.focus(); } catch {}
+    }
+    lastFocusedEl = null;
+    if (pendingReload) {
+      pendingReload = false;
+      window.location.reload();
+    }
   }
 
   const OT_PRESETS = [1, 2, 3.5, 3.8, 4, 5.2, 9];
@@ -906,13 +990,13 @@
     }
 
     const existingOtHtml = dayOts.map((o) => `
-      <div class="entry-card" style="margin-bottom: 8px; box-shadow: none; border: 1px solid var(--border);" data-del-ot="${o.id}">
+      <button type="button" class="entry-card" style="margin-bottom: 8px; box-shadow: none; border: 1px solid var(--border);" data-del-ot="${o.id}">
         <div class="entry-left">
           <span class="entry-title">${o.hours >= 0 ? '+' : ''}${fmtH(o.hours)}</span>
           ${o.note ? `<span class="entry-sub">${escapeHtml(o.note)}</span>` : ''}
         </div>
         <span class="btn btn-sm btn-danger-outline">${t('delete')}</span>
-      </div>
+      </button>
     `).join('');
 
     const otPresetsHtml = OT_PRESETS.map((v) =>
@@ -931,18 +1015,18 @@
       </div>
       <div class="form-row">
         <label for="day-ot-note">${t('noteOptional')}</label>
-        <input id="day-ot-note" type="text" placeholder="Workshop, extra zaterdag..." />
+        <input id="day-ot-note" type="text" placeholder="${escapeHtml(t('otNotePlaceholder'))}" />
       </div>
       <button id="btn-day-save-ot" class="btn btn-indigo btn-block" type="button" style="margin-top: 8px;">${t('saveOt')}</button>
       ${existingOtHtml ? `<div class="sheet-divider"></div>${existingOtHtml}` : ''}
     `;
 
     openSheet(`
-      <h3 class="sheet-title">${fmtDateNice(iso)}</h3>
+      <h3 id="sheet-title" class="sheet-title">${fmtDateNice(iso)}</h3>
       <p class="sheet-subtitle">${subtitle}</p>
-      <div class="segmented" style="margin-bottom: 14px;">
-        <button id="sheet-tab-leave" type="button" class="seg-btn ${sheetTab === 'leave' ? 'active' : ''}">${t('leaveHours')}</button>
-        <button id="sheet-tab-ot" type="button" class="seg-btn ${sheetTab === 'ot' ? 'active' : ''}">${t('overtime')}${dayOts.length ? ` (${dayOts.length})` : ''}</button>
+      <div class="segmented" role="tablist" style="margin-bottom: 14px;">
+        <button id="sheet-tab-leave" type="button" role="tab" aria-selected="${sheetTab === 'leave'}" class="seg-btn ${sheetTab === 'leave' ? 'active' : ''}">${t('leaveHours')}</button>
+        <button id="sheet-tab-ot" type="button" role="tab" aria-selected="${sheetTab === 'ot'}" class="seg-btn ${sheetTab === 'ot' ? 'active' : ''}">${t('overtime')}${dayOts.length ? ` (${dayOts.length})` : ''}</button>
       </div>
       <div id="sheet-pane-leave" class="subpanel ${sheetTab === 'leave' ? 'active' : ''}">${leaveSection}</div>
       <div id="sheet-pane-ot" class="subpanel ${sheetTab === 'ot' ? 'active' : ''}">${otSection}</div>
@@ -955,10 +1039,12 @@
 
     tabLeaveBtn.addEventListener('click', () => {
       tabLeaveBtn.classList.add('active'); tabOtBtn.classList.remove('active');
+      tabLeaveBtn.setAttribute('aria-selected', 'true'); tabOtBtn.setAttribute('aria-selected', 'false');
       paneLeave.classList.add('active'); paneOt.classList.remove('active');
     });
     tabOtBtn.addEventListener('click', () => {
       tabOtBtn.classList.add('active'); tabLeaveBtn.classList.remove('active');
+      tabOtBtn.setAttribute('aria-selected', 'true'); tabLeaveBtn.setAttribute('aria-selected', 'false');
       paneOt.classList.add('active'); paneLeave.classList.remove('active');
     });
 
@@ -978,9 +1064,10 @@
       saveReplBtn.addEventListener('click', () => {
         const target = document.getElementById('sheet-repl-date').value;
         if (!target) return;
-        yd.holidayReplacements[iso] = target;
+        const mutYd = ensureYearData(y);
+        mutYd.holidayReplacements[iso] = target;
         // If there was leave booked on the target day, remove it so she isn't charged hours
-        const targetYd = getYearData(Number(target.slice(0, 4)));
+        const targetYd = ensureYearData(Number(target.slice(0, 4)));
         targetYd.leaves = targetYd.leaves.filter((l) => l.date !== target);
         saveState();
         closeSheet();
@@ -992,7 +1079,8 @@
     const clearReplBtn = document.getElementById('btn-clear-repl');
     if (clearReplBtn) {
       clearReplBtn.addEventListener('click', () => {
-        delete yd.holidayReplacements[iso];
+        const mutYd = ensureYearData(y);
+        delete mutYd.holidayReplacements[iso];
         saveState();
         closeSheet();
         renderAll();
@@ -1003,7 +1091,8 @@
     const clearThisReplBtn = document.getElementById('btn-clear-this-repl');
     if (clearThisReplBtn && info.replacementFor) {
       clearThisReplBtn.addEventListener('click', () => {
-        delete yd.holidayReplacements[info.replacementFor.origDate];
+        const mutYd = ensureYearData(y);
+        delete mutYd.holidayReplacements[info.replacementFor.origDate];
         saveState();
         closeSheet();
         renderAll();
@@ -1014,8 +1103,9 @@
     document.querySelectorAll('[data-use-sunday]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const origDate = btn.getAttribute('data-use-sunday');
-        yd.holidayReplacements[origDate] = iso;
-        yd.leaves = yd.leaves.filter((l) => l.date !== iso);
+        const mutYd = ensureYearData(y);
+        mutYd.holidayReplacements[origDate] = iso;
+        mutYd.leaves = mutYd.leaves.filter((l) => l.date !== iso);
         saveState();
         closeSheet();
         renderAll();
@@ -1045,7 +1135,8 @@
     const delBtn = document.getElementById('btn-del-leave');
     if (delBtn) {
       delBtn.addEventListener('click', () => {
-        yd.leaves = yd.leaves.filter((l) => l.date !== iso);
+        const mutYd = ensureYearData(y);
+        mutYd.leaves = mutYd.leaves.filter((l) => l.date !== iso);
         saveState();
         closeSheet();
         renderAll();
@@ -1066,11 +1157,12 @@
     });
 
     document.getElementById('btn-day-save-ot').addEventListener('click', () => {
-      const hrs = parseFloat(String(document.getElementById('day-ot-hours').value).replace(',', '.'));
+      const hrs = parseDec(document.getElementById('day-ot-hours').value);
       if (!hrs || hrs <= 0) return;
       const note = document.getElementById('day-ot-note').value.trim();
       const signed = S.round1(otSign * hrs);
-      yd.overtime.push({ id: 'ot-' + Date.now(), date: iso, hours: signed, note });
+      const mutYd = ensureYearData(y);
+      mutYd.overtime.push({ id: makeOtId(), date: iso, hours: signed, note });
       saveState();
       closeSheet();
       renderAll();
@@ -1080,7 +1172,8 @@
     document.querySelectorAll('[data-del-ot]').forEach((el) => {
       el.addEventListener('click', () => {
         const id = el.getAttribute('data-del-ot');
-        yd.overtime = yd.overtime.filter((o) => o.id !== id);
+        const mutYd = ensureYearData(y);
+        mutYd.overtime = mutYd.overtime.filter((o) => o.id !== id);
         saveState();
         renderAll();
         openDaySheet(iso, 'ot');
@@ -1090,7 +1183,7 @@
   }
 
   function upsertLeave(year, iso, hours, note) {
-    const yd = getYearData(year);
+    const yd = ensureYearData(year);
     const idx = yd.leaves.findIndex((l) => l.date === iso);
     if (idx >= 0) yd.leaves[idx] = { date: iso, hours, note };
     else yd.leaves.push({ date: iso, hours, note });
@@ -1103,10 +1196,10 @@
     let mode = 'single';
 
     openSheet(`
-      <h3 class="sheet-title">${t('takeLeaveBtn')}</h3>
-      <div class="segmented" style="margin: 10px 0 14px;">
-        <button id="lv-mode-single" type="button" class="seg-btn active">${t('singleDay')}</button>
-        <button id="lv-mode-range" type="button" class="seg-btn">${t('multiDay')}</button>
+      <h3 id="sheet-title" class="sheet-title">${t('takeLeaveBtn')}</h3>
+      <div class="segmented" role="tablist" style="margin: 10px 0 14px;">
+        <button id="lv-mode-single" type="button" role="tab" aria-selected="true" class="seg-btn active">${t('singleDay')}</button>
+        <button id="lv-mode-range" type="button" role="tab" aria-selected="false" class="seg-btn">${t('multiDay')}</button>
       </div>
       <div id="lv-single-pane" class="subpanel active">
         <div class="form-row">
@@ -1127,7 +1220,7 @@
         </div>
         <div class="form-row">
           <label for="range-note">${t('noteOptional')}</label>
-          <input id="range-note" type="text" placeholder="Zomervakantie..." />
+          <input id="range-note" type="text" placeholder="${escapeHtml(t('rangeNotePlaceholder'))}" />
         </div>
         <div id="range-preview" class="range-preview"></div>
         <button id="btn-confirm-range" class="btn btn-primary btn-block" type="button">${t('bookRange')}</button>
@@ -1142,11 +1235,13 @@
     singleTab.addEventListener('click', () => {
       mode = 'single';
       singleTab.classList.add('active'); rangeTab.classList.remove('active');
+      singleTab.setAttribute('aria-selected', 'true'); rangeTab.setAttribute('aria-selected', 'false');
       singlePane.classList.add('active'); rangePane.classList.remove('active');
     });
     rangeTab.addEventListener('click', () => {
       mode = 'range';
       rangeTab.classList.add('active'); singleTab.classList.remove('active');
+      rangeTab.setAttribute('aria-selected', 'true'); singleTab.setAttribute('aria-selected', 'false');
       rangePane.classList.add('active'); singlePane.classList.remove('active');
     });
 
@@ -1213,7 +1308,6 @@
     function updatePreview() {
       const s = startEl.value;
       const e = endEl.value;
-      const sy = s ? Number(s.slice(0, 4)) : currentYear;
       const res = S.calculateRange(s, e, state.schedule, getReplacementForRange(s, e));
       if (!s || !e || s > e || res.workDaysCount === 0) {
         prevEl.innerHTML = t('rangeEmpty');
@@ -1221,17 +1315,28 @@
         return;
       }
       confirmBtn.disabled = false;
-      const stats = getYearStats(sy);
-      let existingInRange = 0;
+      const deltaByYear = {};
       for (const d of res.days) {
         if (d.leaveHoursRequired > 0) {
-          const dy = getYearData(Number(d.iso.slice(0, 4)));
+          const yr = Number(d.iso.slice(0, 4));
+          const dy = getYearData(yr);
           const ex = dy.leaves.find((l) => l.date === d.iso);
-          if (ex) existingInRange = S.round1(existingInRange + ex.hours);
+          const existingHrs = ex ? Number(ex.hours || 0) : 0;
+          deltaByYear[yr] = S.round1((deltaByYear[yr] || 0) + (d.leaveHoursRequired - existingHrs));
         }
       }
-      const remAfter = S.round1(stats.remaining + existingInRange - res.totalHours);
-      prevEl.innerHTML = t('rangeSummary')(res.workDaysCount, res.totalHours, res.holidayCount, remAfter);
+      const years = Object.keys(deltaByYear).map(Number).sort((a, b) => a - b);
+      if (years.length > 1) {
+        const perYearLines = years.map((yr) => ({
+          year: yr,
+          rem: S.round1(getYearStats(yr).remaining - deltaByYear[yr])
+        }));
+        prevEl.innerHTML = t('rangeSummaryMulti')(res.workDaysCount, res.totalHours, res.holidayCount, perYearLines);
+      } else {
+        const yr = years[0];
+        const remAfter = S.round1(getYearStats(yr).remaining - deltaByYear[yr]);
+        prevEl.innerHTML = t('rangeSummary')(res.workDaysCount, res.totalHours, res.holidayCount, remAfter);
+      }
     }
 
     startEl.addEventListener('change', () => {
@@ -1270,7 +1375,7 @@
     ).join('');
 
     openSheet(`
-      <h3 class="sheet-title">${t('addOvertime')}</h3>
+      <h3 id="sheet-title" class="sheet-title">${t('addOvertime')}</h3>
       <div class="chip-row" style="margin-top: 10px;">
         <button id="ot-sign-pos" type="button" class="chip-btn ${sign > 0 ? 'selected' : ''}">${t('otWorked')}</button>
         <button id="ot-sign-neg" type="button" class="chip-btn ${sign < 0 ? 'selected' : ''}">${t('otTaken')}</button>
@@ -1286,7 +1391,7 @@
       </div>
       <div class="form-row">
         <label for="ot-note">${t('noteOptional')}</label>
-        <input id="ot-note" type="text" placeholder="Workshop, extra zaterdag..." value="${escapeHtml(entry ? entry.note || '' : '')}" />
+        <input id="ot-note" type="text" placeholder="${escapeHtml(t('otNotePlaceholder'))}" value="${escapeHtml(entry ? entry.note || '' : '')}" />
       </div>
       <div class="btn-stack" style="margin-top: 12px;">
         <button id="btn-save-ot" class="btn btn-indigo btn-block" type="button">${t('saveOt')}</button>
@@ -1307,20 +1412,20 @@
 
     document.getElementById('btn-save-ot').addEventListener('click', () => {
       const dt = document.getElementById('ot-date').value;
-      const hrs = parseFloat(String(document.getElementById('ot-hours').value).replace(',', '.'));
+      const hrs = parseDec(document.getElementById('ot-hours').value);
       const note = document.getElementById('ot-note').value.trim();
       if (!dt || !hrs || hrs <= 0) return;
       const y = Number(dt.slice(0, 4));
-      const yd = getYearData(y);
+      const yd = ensureYearData(y);
       const signedHrs = S.round1(sign * hrs);
 
       if (editing) {
         const oldY = Number(entry.date.slice(0, 4));
-        const oldYd = getYearData(oldY);
+        const oldYd = ensureYearData(oldY);
         oldYd.overtime = oldYd.overtime.filter((o) => o.id !== entry.id);
         yd.overtime.push({ id: entry.id, date: dt, hours: signedHrs, note });
       } else {
-        yd.overtime.push({ id: 'ot-' + Date.now(), date: dt, hours: signedHrs, note });
+        yd.overtime.push({ id: makeOtId(), date: dt, hours: signedHrs, note });
       }
       saveState();
       closeSheet();
@@ -1332,7 +1437,7 @@
     if (delBtn) {
       delBtn.addEventListener('click', () => {
         const oldY = Number(entry.date.slice(0, 4));
-        const oldYd = getYearData(oldY);
+        const oldYd = ensureYearData(oldY);
         oldYd.overtime = oldYd.overtime.filter((o) => o.id !== entry.id);
         saveState();
         closeSheet();
@@ -1408,8 +1513,12 @@
 
   function switchSubTab(sub) {
     activeSubTab = sub;
-    document.getElementById('seg-leave').classList.toggle('active', sub === 'leave');
-    document.getElementById('seg-overtime').classList.toggle('active', sub === 'overtime');
+    const segLeave = document.getElementById('seg-leave');
+    const segOt = document.getElementById('seg-overtime');
+    segLeave.classList.toggle('active', sub === 'leave');
+    segOt.classList.toggle('active', sub === 'overtime');
+    if (typeof segLeave.setAttribute === 'function') segLeave.setAttribute('aria-selected', sub === 'leave' ? 'true' : 'false');
+    if (typeof segOt.setAttribute === 'function') segOt.setAttribute('aria-selected', sub === 'overtime' ? 'true' : 'false');
     document.getElementById('panel-leave').classList.toggle('active', sub === 'leave');
     document.getElementById('panel-overtime').classList.toggle('active', sub === 'overtime');
   }
@@ -1483,23 +1592,48 @@
     const closeSheetBtn = document.getElementById('btn-close-sheet');
     if (closeSheetBtn) closeSheetBtn.addEventListener('click', closeSheet);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !document.getElementById('sheet-backdrop').hidden) {
+      const backdrop = document.getElementById('sheet-backdrop');
+      if (backdrop.hidden) return;
+      if (e.key === 'Escape') {
         closeSheet();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const sheet = document.getElementById('sheet-content');
+        if (!sheet || typeof sheet.querySelectorAll !== 'function') return;
+        const focusable = Array.from(sheet.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+          .filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
 
     // Settings save
     document.getElementById('btn-save-settings').addEventListener('click', () => {
-      const yd = getYearData(currentYear);
-      yd.budget = parseFloat(document.getElementById('input-budget').value) || 121;
-      yd.overtimeCarry = parseFloat(document.getElementById('input-ot-carry').value) || 0;
+      const yd = ensureYearData(currentYear);
+      const parsedBudget = parseDec(document.getElementById('input-budget').value);
+      const parsedCarry = parseDec(document.getElementById('input-ot-carry').value);
+      yd.budget = Number.isFinite(parsedBudget) && parsedBudget >= 0 ? parsedBudget : 121;
+      yd.overtimeCarry = Number.isFinite(parsedCarry) ? parsedCarry : 0;
+      const schVal = (id) => {
+        const v = parseDec(document.getElementById(id).value);
+        return Number.isFinite(v) && v >= 0 ? v : 0;
+      };
       state.schedule = {
-        mon: parseFloat(document.getElementById('sch-mon').value) || 0,
-        tue: parseFloat(document.getElementById('sch-tue').value) || 0,
-        wed: parseFloat(document.getElementById('sch-wed').value) || 0,
-        thu: parseFloat(document.getElementById('sch-thu').value) || 0,
-        fri: parseFloat(document.getElementById('sch-fri').value) || 0,
-        sat: parseFloat(document.getElementById('sch-sat').value) || 0,
+        mon: schVal('sch-mon'),
+        tue: schVal('sch-tue'),
+        wed: schVal('sch-wed'),
+        thu: schVal('sch-thu'),
+        fri: schVal('sch-fri'),
+        sat: schVal('sch-sat'),
         sun: 0,
         satAnchor: document.getElementById('sch-sat-anchor').value || '2027-01-02'
       };
@@ -1585,7 +1719,7 @@
           await syncFromCloud(false);
           renderAll();
         } catch (err) {
-          errEl.textContent = (err && err.message) || 'Inloggen mislukt';
+          errEl.textContent = (err && err.message) || t('authFailed');
           errEl.hidden = false;
         } finally {
           submitBtn.disabled = false;
@@ -1603,8 +1737,10 @@
     const signOutBtn = document.getElementById('btn-sign-out');
     if (signOutBtn) {
       signOutBtn.addEventListener('click', async () => {
+        if (pendingPush && !confirm(t('confirmSignOutDirty'))) return;
         await Sync.signOut();
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LAST_SYNC_KEY);
         setDirty(false);
         state = JSON.parse(JSON.stringify(window.VERLOF_SEED));
         updateAuthUI();
@@ -1629,10 +1765,15 @@
   if ('serviceWorker' in navigator) {
     let swReloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!swReloaded) {
-        swReloaded = true;
-        window.location.reload();
+      if (swReloaded) return;
+      const backdrop = document.getElementById('sheet-backdrop');
+      if (backdrop && !backdrop.hidden) {
+        pendingReload = true;
+        showToast(t('updateReady'));
+        return;
       }
+      swReloaded = true;
+      window.location.reload();
     });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

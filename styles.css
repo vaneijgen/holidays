@@ -404,7 +404,7 @@ body {
 }
 
 .day-cell.other-month {
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 .day-cell:active {
@@ -571,7 +571,9 @@ body {
 }
 
 .dot-leave { background: var(--leave-bg); }
+.dot-leave-partial { background: var(--leave-partial-bg); border: 1.5px solid var(--primary); }
 .dot-ot-off { background: #6d28d9; }
+.dot-leave-ot { background: linear-gradient(135deg, #0f766e 50%, #6d28d9 50%); }
 .dot-ot-add { background: #ede9fe; border: 1.5px solid #8b5cf6; }
 .dot-worksat { background: #fde68a; border: 1px solid #d97706; }
 .dot-holiday-work { background: var(--hol-work-bg); border: 1px solid #fb7185; }
@@ -726,6 +728,7 @@ body {
 }
 
 .entry-card {
+  width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 13px;
@@ -736,6 +739,10 @@ body {
   gap: 10px;
   box-shadow: var(--shadow);
   cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  color: inherit;
 }
 
 .entry-left {

@@ -7,13 +7,20 @@ const path = require('path');
 const S = require('./schedule.js');
 
 let passed = 0;
+const queue = [];
 function test(name, fn) {
-  fn();
-  passed++;
-  console.log(`  ✓ ${name}`);
+  queue.push({ name, fn });
 }
 
-console.log('Running Verlof Kaatje QA Suite...\n');
+async function runAll() {
+  console.log('Running Verlof Kaatje QA Suite...\n');
+  for (const t of queue) {
+    await t.fn();
+    passed++;
+    console.log(`  ✓ ${t.name}`);
+  }
+  console.log(`\nALL ${passed} TESTS PASSED!`);
+}
 
 // 1. Schedule & Alternating Saturdays
 test('Weekday schedule matches pharmacy contract (9 / 5.2 / 0 / 5.2 / 9 / 0)', () => {
@@ -164,6 +171,117 @@ test('iOS PWA status bar & body background match solid #0f766e and SW is network
   assert.ok(html.includes('content="black-translucent"'));
   assert.ok(/body\s*\{[\s\S]*?background:\s*#0f766e/.test(css));
   assert.ok(sw.includes('fetch(event.request)'));
+  assert.ok(sw.includes('url.origin !== self.location.origin'), 'SW must only cache same-origin requests');
 });
 
-console.log(`\nALL ${passed} TESTS PASSED!`);
+test('SQL schema includes server-side updated_at trigger and HTML hides app shell by default', () => {
+  const sql = fs.readFileSync(path.join(__dirname, 'supabase_schema.sql'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.ok(/set_verlof_updated_at/i.test(sql), 'Missing server-side updated_at trigger');
+  assert.ok(/id="app"[^>]*hidden/.test(html), 'App shell should start hidden to prevent flash before login gate');
+  assert.ok(/id="auth-error"[^>]*role="alert"/.test(html), 'Auth error should have role="alert"');
+  assert.ok(/aria-labelledby="sheet-title"/.test(html), 'Bottom sheet dialog should have aria-labelledby');
+});
+
+test('sync.js keeps session on transient 500 during refresh and clears on 401', async () => {
+  const store = {};
+  global.localStorage = {
+    getItem(k) { return store[k] || null; },
+    setItem(k, v) { store[k] = String(v); },
+    removeItem(k) { delete store[k]; }
+  };
+  global.window = {
+    VERLOF_CONFIG: { supabaseUrl: 'https://demo.supabase.co', supabaseAnonKey: 'sb_publishable_test' }
+  };
+  const expiredSession = JSON.stringify({
+    access_token: 'old',
+    refresh_token: 'rt-123',
+    expires_at: Date.now() - 1000,
+    user: { id: 'u1', email: 'test@example.be' }
+  });
+
+  delete require.cache[require.resolve('./sync.js')];
+  require('./sync.js');
+
+  // 500 transient error must NOT wipe session
+  store['verlof_kaatje_session_v1'] = expiredSession;
+  global.fetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
+  let caught = null;
+  try { await window.VerlofSync.pull(); } catch (e) { caught = e; }
+  assert.ok(caught && caught.message === 'NETWORK_ERROR');
+  assert.ok(store['verlof_kaatje_session_v1'], 'Session must be preserved on 500 refresh error');
+
+  // 401 revoked token MUST wipe session
+  global.fetch = async () => ({ ok: false, status: 401, json: async () => ({}) });
+  caught = null;
+  try { await window.VerlofSync.pull(); } catch (e) { caught = e; }
+  assert.ok(caught && caught.message === 'AUTH_REQUIRED');
+  assert.strictEqual(store['verlof_kaatje_session_v1'], undefined, 'Session must be cleared on 401 refresh error');
+});
+
+test('Browsing an unvisited year does not mutate state or trigger a cloud push', () => {
+  const store = {};
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const ids = [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+  const els = {};
+  function makeEl(id) {
+    return {
+      id, textContent: '', innerHTML: '', value: '', hidden: false, disabled: false, style: {},
+      classList: { add() {}, remove() {}, toggle() {} },
+      addEventListener(ev, fn) { this['_ev_' + ev] = fn; },
+      setAttribute() {},
+      getAttribute(k) { return k === 'data-i18n' ? 'remainingLeave' : (k === 'data-tab' ? 'calendar' : ''); },
+      querySelectorAll() { return []; }
+    };
+  }
+  for (const id of ids) els[id] = makeEl(id);
+
+  global.window = {
+    addEventListener() {},
+    VERLOF_CONFIG: { supabaseUrl: 'https://demo.supabase.co', supabaseAnonKey: 'sb_publishable_test' },
+    VerlofSchedule: S
+  };
+  global.localStorage = {
+    getItem(k) { return store[k] || null; },
+    setItem(k, v) { store[k] = String(v); },
+    removeItem(k) { delete store[k]; }
+  };
+  Object.defineProperty(global, 'navigator', { value: {}, configurable: true });
+  global.document = {
+    documentElement: { lang: 'nl' },
+    visibilityState: 'visible',
+    addEventListener() {},
+    getElementById(id) { if (!els[id]) throw new Error('Missing element: ' + id); return els[id]; },
+    querySelector(sel) { return makeEl(sel); },
+    querySelectorAll() { return []; }
+  };
+
+  delete require.cache[require.resolve('./sync.js')];
+  delete require.cache[require.resolve('./seed.js')];
+  delete require.cache[require.resolve('./app.js')];
+  require('./sync.js');
+  require('./seed.js');
+  require('./app.js');
+
+  const before = JSON.parse(store['verlof_kaatje_data_v1']);
+  assert.strictEqual(before.years['2028'], undefined);
+
+  // Navigate to 2028 (unvisited year)
+  els['btn-next-year']._ev_click();
+  const after = JSON.parse(store['verlof_kaatje_data_v1']);
+  assert.strictEqual(after.years['2028'], undefined, 'Viewing 2028 must not persist an empty year record');
+  assert.strictEqual(store['verlof_kaatje_dirty_v1'], undefined, 'Viewing 2028 must not mark state dirty');
+});
+
+test('Overview and calendar render accessible buttons with descriptive labels', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.ok(!appJs.includes('<div class="entry-card"'), 'Entry cards should be <button>, not <div>');
+  assert.ok(appJs.includes('setAttribute(\'aria-selected\''), 'Tabs should update aria-selected');
+  assert.ok(html.includes('dot-leave-partial') && html.includes('dot-leave-ot'), 'Legend should include partial & split swatches');
+});
+
+runAll().catch((err) => {
+  console.error('\nTEST FAILED:', err);
+  process.exit(1);
+});

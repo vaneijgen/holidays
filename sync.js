@@ -99,8 +99,12 @@
         });
 
         if (!res.ok) {
-          saveSession(null);
-          return null;
+          // Only clear session on invalid/revoked refresh token; keep session on transient 429/5xx errors
+          if (res.status === 400 || res.status === 401) {
+            saveSession(null);
+            return null;
+          }
+          throw new Error('NETWORK_ERROR');
         }
 
         const body = await res.json();
@@ -112,8 +116,8 @@
         };
         saveSession(next);
         return next;
-      } catch {
-        // Network error / timeout: keep existing session so user isn't logged out offline
+      } catch (err) {
+        // Network error / timeout / transient server error: keep existing session so user isn't logged out offline
         throw new Error('NETWORK_ERROR');
       } finally {
         refreshPromise = null;
@@ -172,19 +176,17 @@
     const sess = await refreshSessionIfNeeded();
     if (!sess) throw new Error('AUTH_REQUIRED');
 
-    const updatedAt = new Date().toISOString();
     const res = await fetchWithTimeout(`${url}/rest/v1/verlof_state`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'apikey': key,
         'Authorization': `Bearer ${sess.access_token}`,
-        'Prefer': 'resolution=merge-duplicates,return=minimal'
+        'Prefer': 'resolution=merge-duplicates,return=representation'
       },
       body: JSON.stringify({
         user_id: sess.user.id,
-        data,
-        updated_at: updatedAt
+        data
       })
     });
 
@@ -193,7 +195,8 @@
       throw new Error('AUTH_REQUIRED');
     }
     if (!res.ok) throw new Error('PUSH_FAILED');
-    return updatedAt;
+    const rows = await res.json().catch(() => null);
+    return (rows && rows[0] && rows[0].updated_at) || new Date().toISOString();
   }
 
   global.VerlofSync = {

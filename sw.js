@@ -1,4 +1,4 @@
-const CACHE_NAME = 'verlof-kaatje-v20';
+const CACHE_NAME = 'verlof-kaatje-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,9 @@ self.addEventListener('activate', (event) => {
 // Network-first with offline cache fallback so updates apply immediately when online
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('.supabase.co/')) return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.hostname.endsWith('.supabase.co')) return;
   event.respondWith(
     fetch(event.request)
       .then((res) => {
