@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self';" />
   <meta name="theme-color" content="#0f766e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,15 +13,18 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
-  <title>Verlof K</title>
+  <title>Verlof Kaatje</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Screen-reader live region for month/year switches & status updates -->
+  <div id="sr-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
   <!-- Private Login Gate (shown when Supabase cloud sync is configured & user is not signed in) -->
   <div id="auth-gate" class="auth-gate" hidden>
     <div class="auth-card">
       <img src="./icons/icon.svg" alt="" class="auth-logo-img" />
-      <h1 class="auth-title" data-i18n="appTitle">Verlof K</h1>
+      <h1 class="auth-title" data-i18n="appTitle">Verlof Kaatje</h1>
       <p class="auth-sub" data-i18n="authSub">Log in om je verlofuren en overuren te bekijken en te synchroniseren.</p>
       <form id="auth-form" class="auth-form">
         <div class="form-row">
@@ -45,14 +48,14 @@
       <div class="header-row">
         <div class="brand">
           <img src="./icons/icon.svg" alt="" class="brand-icon" />
-          <span class="brand-title" data-i18n="appTitle">Verlof K</span>
+          <span class="brand-title" data-i18n="appTitle">Verlof Kaatje</span>
           <button id="btn-sync-now" class="sync-pill" type="button" hidden title="Synchroniseren" aria-label="Synchroniseren">↻</button>
         </div>
         <div class="header-controls">
           <div class="year-switcher" role="group" aria-label="Jaar">
-            <button id="btn-prev-year" class="icon-btn-sm" aria-label="Vorig jaar">‹</button>
+            <button id="btn-prev-year" class="icon-btn-sm" type="button" aria-label="Vorig jaar">‹</button>
             <span id="current-year" class="year-label">2027</span>
-            <button id="btn-next-year" class="icon-btn-sm" aria-label="Volgend jaar">›</button>
+            <button id="btn-next-year" class="icon-btn-sm" type="button" aria-label="Volgend jaar">›</button>
           </div>
         </div>
       </div>
@@ -62,11 +65,9 @@
           <div class="dash-top">
             <span class="balance-label" data-i18n="remainingLeave">Resterend verlof</span>
           </div>
-          <div id="stat-remaining" class="balance-value">25,0 u</div>
-          <div id="stat-leave-sub" class="dash-sub">96,0 / 121,0 u</div>
-          <div class="progress-track" aria-hidden="true">
-            <div id="balance-progress" class="progress-fill" style="width: 79%"></div>
-          </div>
+          <div id="stat-remaining" class="balance-value">121,0 u</div>
+          <div id="stat-leave-sub" class="dash-sub">0,0 / 121,0 u</div>
+          <progress id="balance-progress" class="progress-bar" max="100" value="0" aria-label="Verlofverbruik"></progress>
         </button>
 
         <button id="pill-overtime" class="dash-card dash-card-ot" type="button">
@@ -85,12 +86,12 @@
       <!-- TAB 1: CALENDAR -->
       <section id="view-calendar" class="view active" aria-label="Kalender">
         <div class="month-bar">
-          <button id="btn-prev-month" class="nav-arrow" aria-label="Vorige maand">‹</button>
+          <button id="btn-prev-month" class="nav-arrow" type="button" aria-label="Vorige maand">‹</button>
           <div class="month-center">
             <h2 id="month-title" class="month-title">Januari 2027</h2>
-            <button id="btn-today" class="today-chip" data-i18n="today">Vandaag</button>
+            <button id="btn-today" class="today-chip" type="button" data-i18n="today">Vandaag</button>
           </div>
-          <button id="btn-next-month" class="nav-arrow" aria-label="Volgende maand">›</button>
+          <button id="btn-next-month" class="nav-arrow" type="button" aria-label="Volgende maand">›</button>
         </div>
 
         <div class="calendar-card">
@@ -98,7 +99,7 @@
           <div id="calendar-grid" class="calendar-grid"></div>
         </div>
 
-        <div class="legend-card">
+        <div class="legend-card" aria-label="Legende">
           <div class="legend-item"><span class="dot dot-leave"></span><span data-i18n="legLeave">Verlof</span></div>
           <div class="legend-item"><span class="dot dot-leave-partial"></span><span data-i18n="legLeavePartial">Deels verlof</span></div>
           <div class="legend-item"><span class="dot dot-ot-off"></span><span data-i18n="legOtOff">Vrij (overuren)</span></div>
@@ -118,28 +119,37 @@
             <span data-i18n="logOvertimeBtn">Overuren</span>
           </button>
         </div>
+
+        <div id="insights-strip" class="insights-strip" aria-live="polite"></div>
       </section>
 
       <!-- TAB 2: OVERVIEW (LEAVE & OVERTIME) -->
       <section id="view-overview" class="view" aria-label="Overzicht">
         <div class="segmented" role="tablist">
-          <button id="seg-leave" class="seg-btn active" role="tab" aria-selected="true" data-i18n="leaveHours">Verlofuren</button>
-          <button id="seg-overtime" class="seg-btn" role="tab" aria-selected="false" data-i18n="overtime">Overuren</button>
+          <button id="seg-leave" class="seg-btn active" type="button" role="tab" aria-selected="true" data-i18n="leaveHours">Verlofuren</button>
+          <button id="seg-overtime" class="seg-btn" type="button" role="tab" aria-selected="false" data-i18n="overtime">Overuren</button>
         </div>
 
         <div id="panel-leave" class="subpanel active">
           <div class="panel-actions">
-            <button id="btn-open-range-2" class="btn btn-primary btn-sm">
+            <button id="btn-open-range-2" class="btn btn-primary btn-sm" type="button">
               ＋ <span data-i18n="planVacation">Vakantie plannen</span>
             </button>
-            <span id="leave-count-badge" class="count-badge">15 dagen</span>
+            <span id="leave-count-badge" class="count-badge">0 dagen</span>
           </div>
           <div id="leave-list" class="entry-list"></div>
+          <details id="insights-disclosure" class="settings-card settings-disclosure mt-12">
+            <summary class="disclosure-summary" data-i18n="monthlyInsightsTitle">Maandoverzicht &amp; inzichten</summary>
+            <div class="disclosure-body">
+              <div id="monthly-insights-summary" class="small-muted"></div>
+              <div id="monthly-chart" class="monthly-chart"></div>
+            </div>
+          </details>
         </div>
 
         <div id="panel-overtime" class="subpanel">
           <div class="panel-actions">
-            <button id="btn-add-ot" class="btn btn-primary btn-sm">
+            <button id="btn-add-ot" class="btn btn-primary btn-sm" type="button">
               ＋ <span data-i18n="addOvertime">Overuren toevoegen</span>
             </button>
             <span id="ot-carry-badge" class="count-badge"></span>
@@ -152,9 +162,12 @@
       <section id="view-holidays" class="view" aria-label="Feestdagen">
         <div id="holidays-summary" class="info-banner"></div>
         <p class="rule-note" data-i18n="holidayRuleNote">
-          Valt een Belgische feestdag op een vrije dag (woensdag, zondag of vrije zaterdag)? Dan vervalt deze en kan ze niet op een andere dag worden opgenomen.
+          Valt een Belgische feestdag op woensdag of een vrije zaterdag, dan vervalt ze. Uitzondering: valt een feestdag op een zondag, dan mag ze op een andere werkdag worden opgenomen!
         </p>
         <div id="holidays-list" class="entry-list"></div>
+        <p class="rule-note rule-note-disclaimer" data-i18n="pc313Disclaimer">
+          Let op: de exacte regels voor deeltijds werk en vervangingsdagen kunnen afhangen van je apotheekovereenkomst (PC 313). Stem bij twijfel af met je werkgever of sociaal secretariaat.
+        </p>
       </section>
 
       <!-- TAB 4: SETTINGS -->
@@ -163,35 +176,36 @@
           <h3 class="card-title" data-i18n="yearSettings">Jaarinstellingen</h3>
           <div class="form-row">
             <label for="input-budget" data-i18n="annualBudget">Jaarlijks verlofbudget (uren)</label>
-            <input id="input-budget" type="number" step="0.1" min="0" inputmode="decimal" />
+            <input id="input-budget" type="number" step="0.1" min="0" max="1000" inputmode="decimal" />
           </div>
           <div class="form-row">
             <label for="input-ot-carry" data-i18n="overtimeCarry">Overuren uit vorig jaar (uren)</label>
             <input id="input-ot-carry" type="number" step="0.1" inputmode="decimal" />
           </div>
+          <button id="btn-rollover-ot" class="btn btn-secondary btn-sm btn-block mt-8" type="button" hidden></button>
         </div>
 
         <div class="settings-card">
           <h3 class="card-title" data-i18n="workSchedule">Werkrooster</h3>
           <div class="schedule-grid">
-            <div class="form-row-sm"><label for="sch-mon" data-i18n="mon">Maandag</label><input id="sch-mon" type="number" step="0.1" min="0" inputmode="decimal" /></div>
-            <div class="form-row-sm"><label for="sch-tue" data-i18n="tue">Dinsdag</label><input id="sch-tue" type="number" step="0.1" min="0" inputmode="decimal" /></div>
-            <div class="form-row-sm"><label for="sch-wed" data-i18n="wed">Woensdag</label><input id="sch-wed" type="number" step="0.1" min="0" inputmode="decimal" /></div>
-            <div class="form-row-sm"><label for="sch-thu" data-i18n="thu">Donderdag</label><input id="sch-thu" type="number" step="0.1" min="0" inputmode="decimal" /></div>
-            <div class="form-row-sm"><label for="sch-fri" data-i18n="fri">Vrijdag</label><input id="sch-fri" type="number" step="0.1" min="0" inputmode="decimal" /></div>
-            <div class="form-row-sm"><label for="sch-sat" data-i18n="workSat">Werkzaterdag</label><input id="sch-sat" type="number" step="0.1" min="0" inputmode="decimal" /></div>
+            <div class="form-row-sm"><label for="sch-mon" data-i18n="mon">Maandag</label><input id="sch-mon" type="number" step="0.1" min="0" max="24" inputmode="decimal" /></div>
+            <div class="form-row-sm"><label for="sch-tue" data-i18n="tue">Dinsdag</label><input id="sch-tue" type="number" step="0.1" min="0" max="24" inputmode="decimal" /></div>
+            <div class="form-row-sm"><label for="sch-wed" data-i18n="wed">Woensdag</label><input id="sch-wed" type="number" step="0.1" min="0" max="24" inputmode="decimal" /></div>
+            <div class="form-row-sm"><label for="sch-thu" data-i18n="thu">Donderdag</label><input id="sch-thu" type="number" step="0.1" min="0" max="24" inputmode="decimal" /></div>
+            <div class="form-row-sm"><label for="sch-fri" data-i18n="fri">Vrijdag</label><input id="sch-fri" type="number" step="0.1" min="0" max="24" inputmode="decimal" /></div>
+            <div class="form-row-sm"><label for="sch-sat" data-i18n="workSat">Werkzaterdag</label><input id="sch-sat" type="number" step="0.1" min="0" max="24" inputmode="decimal" /></div>
           </div>
-          <div class="form-row" style="margin-top: 12px;">
+          <div class="form-row mt-12">
             <label for="sch-sat-anchor" data-i18n="satAnchor">Startdatum om-de-week zaterdag</label>
             <input id="sch-sat-anchor" type="date" />
           </div>
-          <button id="btn-save-settings" class="btn btn-primary btn-block" style="margin-top: 12px;" data-i18n="saveSettings">Instellingen opslaan</button>
+          <button id="btn-save-settings" class="btn btn-primary btn-block mt-12" type="button" data-i18n="saveSettings">Instellingen opslaan</button>
         </div>
 
         <div id="account-card" class="settings-card">
           <h3 class="card-title" data-i18n="cloudSyncTitle">Cloud Sync &amp; Privacy</h3>
           <p id="sync-status-text" class="small-muted"></p>
-          <div id="account-actions" class="btn-stack" style="margin-top: 8px;" hidden>
+          <div id="account-actions" class="btn-stack mt-8" hidden>
             <button id="btn-manual-sync" class="btn btn-outline btn-block" type="button" data-i18n="syncNowBtn">Nu synchroniseren</button>
             <button id="btn-sign-out" class="btn btn-danger-outline btn-block" type="button" data-i18n="signOutBtn">Uitloggen</button>
           </div>
@@ -199,9 +213,10 @@
 
         <div class="settings-card">
           <h3 class="card-title" data-i18n="languageTitle">Taal</h3>
-          <div class="segmented" style="margin-bottom: 0;" role="group" aria-label="Taal">
-            <button id="btn-lang-nl" class="seg-btn active" type="button">Nederlands</button>
-            <button id="btn-lang-en" class="seg-btn" type="button">English</button>
+          <div class="segmented segmented-3 mb-0" role="group" aria-label="Taal">
+            <button id="btn-lang-nl" class="seg-btn active" type="button">NL</button>
+            <button id="btn-lang-fr" class="seg-btn" type="button">FR</button>
+            <button id="btn-lang-en" class="seg-btn" type="button">EN</button>
           </div>
         </div>
 
@@ -209,13 +224,14 @@
           <summary class="disclosure-summary" data-i18n="backupTitle">Back-up &amp; Export</summary>
           <div class="disclosure-body">
             <div class="btn-stack">
-              <button id="btn-export-csv" class="btn btn-outline btn-block" data-i18n="exportCsv">Exporteer jaar naar Excel (CSV)</button>
-              <button id="btn-export-json" class="btn btn-outline btn-block" data-i18n="exportJson">Download volledige back-up (JSON)</button>
+              <button id="btn-export-csv" class="btn btn-outline btn-block" type="button" data-i18n="exportCsv">Exporteer jaar naar Excel (CSV)</button>
+              <button id="btn-export-ics" class="btn btn-outline btn-block" type="button" data-i18n="exportIcs">Exporteer agenda (.ics)</button>
+              <button id="btn-export-json" class="btn btn-outline btn-block" type="button" data-i18n="exportJson">Download volledige back-up (JSON)</button>
               <label class="btn btn-outline btn-block file-btn">
                 <span data-i18n="importJson">Herstel back-up (JSON)</span>
                 <input id="input-import-json" type="file" accept="application/json,.json" hidden />
               </label>
-              <button id="btn-reset-seed" class="btn btn-danger-outline btn-block" data-i18n="resetSeed">Alle gegevens wissen</button>
+              <button id="btn-reset-seed" class="btn btn-danger-outline btn-block" type="button" data-i18n="resetSeed">Alle gegevens wissen</button>
             </div>
           </div>
         </details>
@@ -223,8 +239,8 @@
         <details class="settings-card settings-disclosure install-card">
           <summary class="disclosure-summary" data-i18n="installTitle">Op je gsm installeren</summary>
           <div class="disclosure-body">
-            <p class="small-muted" data-i18n="installIos"><strong>iPhone (Safari):</strong> Tik op het Deel-icoon onderaan en kies <em>Zet op beginscherm</em>.</p>
-            <p class="small-muted" data-i18n="installAndroid"><strong>Android (Chrome):</strong> Tik op het menu (⋮) en kies <em>App installeren</em> of <em>Toevoegen aan startscherm</em>.</p>
+            <p class="small-muted"><strong data-i18n="installIosLabel">iPhone (Safari):</strong> <span id="install-ios-text" data-i18n="installIos">Tik op het Deel-icoon onderaan en kies Zet op beginscherm.</span></p>
+            <p class="small-muted"><strong data-i18n="installAndroidLabel">Android (Chrome):</strong> <span id="install-android-text" data-i18n="installAndroid">Tik op het menu (⋮) en kies App installeren of Toevoegen aan startscherm.</span></p>
           </div>
         </details>
       </section>
@@ -232,28 +248,28 @@
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Hoofdnavigatie">
-      <button class="nav-item active" data-tab="calendar" aria-current="page">
+      <button class="nav-item active" type="button" data-tab="calendar" aria-current="page">
         <span class="nav-icon-wrap" aria-hidden="true">
           <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v2H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm15 9v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-8h20ZM7.5 14a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm4.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm4.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"/></svg>
         </span>
         <span data-i18n="tabCalendar">Kalender</span>
       </button>
-      <button class="nav-item" data-tab="overview">
+      <button class="nav-item" type="button" data-tab="overview">
         <span class="nav-icon-wrap" aria-hidden="true">
           <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
           <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 2a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3H7Zm1 6a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H9a1 1 0 0 1-1-1Zm0 4a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H9a1 1 0 0 1-1-1Zm1 3a1 1 0 1 0 0 2h4a1 1 0 1 0 0-2H9Z"/></svg>
         </span>
         <span data-i18n="tabOverview">Overzicht</span>
       </button>
-      <button class="nav-item" data-tab="holidays">
+      <button class="nav-item" type="button" data-tab="holidays">
         <span class="nav-icon-wrap" aria-hidden="true">
           <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 .9.56l2.82 5.71 6.3.92a1 1 0 0 1 .55 1.7l-4.56 4.45 1.08 6.28a1 1 0 0 1-1.45 1.05L12 19.71l-5.64 2.96a1 1 0 0 1-1.45-1.05l1.08-6.28-4.56-4.45a1 1 0 0 1 .55-1.7l6.3-.92 2.82-5.71A1 1 0 0 1 12 2Z"/></svg>
         </span>
         <span data-i18n="tabHolidays">Feestdagen</span>
       </button>
-      <button class="nav-item" data-tab="settings">
+      <button class="nav-item" type="button" data-tab="settings">
         <span class="nav-icon-wrap" aria-hidden="true">
           <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1zM12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5z"/></svg>

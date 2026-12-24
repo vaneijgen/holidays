@@ -1,7 +1,7 @@
 /* Privacy-safe default template (no personal leave dates stored in the public repo).
    Import your personal backup JSON from Instellingen -> Herstel back-up (JSON) after signing in. */
 window.VERLOF_SEED = {
-  version: 1,
+  version: 2,
   lang: 'nl',
   schedule: {
     mon: 9.0,

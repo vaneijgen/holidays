@@ -1,4 +1,5 @@
-const CACHE_NAME = 'verlof-kaatje-v21';
+const CACHE_NAME = 'verlof-kaatje-v22';
+const NETWORK_TIMEOUT_MS = 2500;
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +11,7 @@ const ASSETS = [
   './app.js',
   './manifest.json',
   './icons/icon.svg',
+  './icons/icon-maskable.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -31,14 +33,21 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first with offline cache fallback so updates apply immediately when online
+function fetchWithTimeout(request) {
+  if (typeof AbortController === 'undefined') return fetch(request);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), NETWORK_TIMEOUT_MS);
+  return fetch(request, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+}
+
+// Network-first with short timeout & offline cache fallback so updates apply quickly without hanging on weak signal
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   if (url.hostname.endsWith('.supabase.co')) return;
   event.respondWith(
-    fetch(event.request)
+    fetchWithTimeout(event.request)
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();

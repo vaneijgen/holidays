@@ -6,13 +6,25 @@
   const REQUEST_TIMEOUT_MS = 10000;
   let refreshPromise = null;
 
+  /**
+   * Reads and validates Supabase configuration from `window.VERLOF_CONFIG`.
+   * Requires HTTPS (except localhost for development/tests).
+   * @returns {{url: string, key: string, enabled: boolean}}
+   */
   function getConfig() {
     const cfg = global.VERLOF_CONFIG || {};
-    const url = (cfg.supabaseUrl || '').trim().replace(/\/+$/, '');
-    const key = (cfg.supabaseAnonKey || '').trim();
-    return { url, key, enabled: Boolean(url && key) };
+    const url = String(cfg.supabaseUrl || '').trim().replace(/\/+$/, '');
+    const key = String(cfg.supabaseAnonKey || '').trim();
+    const validUrl = /^https:\/\//i.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(url);
+    return { url, key, enabled: Boolean(url && key && validUrl) };
   }
 
+  /**
+   * Executes fetch with an AbortController timeout guard.
+   * @param {string} url
+   * @param {RequestInit} [options]
+   * @returns {Promise<Response>}
+   */
   function fetchWithTimeout(url, options) {
     if (typeof AbortController === 'undefined') return fetch(url, options);
     const ctrl = new AbortController();
@@ -24,7 +36,9 @@
   function loadSession() {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
     } catch {
       return null;
     }
@@ -35,20 +49,29 @@
     else localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
   }
 
+  /** @returns {boolean} True when Supabase URL and publishable/anon key are configured. */
   function isConfigured() {
     return getConfig().enabled;
   }
 
+  /** @returns {boolean} True when a persisted session with access token and user ID exists. */
   function isSignedIn() {
     const s = loadSession();
     return Boolean(s && s.access_token && s.user && s.user.id);
   }
 
+  /** @returns {string} Signed-in email address or empty string. */
   function getUserEmail() {
     const s = loadSession();
     return (s && s.user && s.user.email) || '';
   }
 
+  /**
+   * Signs in with Supabase email + password auth and stores the session locally.
+   * @param {string} email
+   * @param {string} password
+   * @returns {Promise<object>}
+   */
   async function signIn(email, password) {
     const { url, key, enabled } = getConfig();
     if (!enabled) throw new Error('Supabase is not configured');
@@ -77,6 +100,11 @@
     return session;
   }
 
+  /**
+   * Refreshes the access token if near expiry.
+   * Deduplicates concurrent refreshes; clears session only on 400/401, preserving it offline/5xx.
+   * @returns {Promise<object|null>}
+   */
   async function refreshSessionIfNeeded() {
     const { url, key } = getConfig();
     const sess = loadSession();
@@ -127,6 +155,10 @@
     return refreshPromise;
   }
 
+  /**
+   * Signs out remotely (best effort) and removes the locally persisted session.
+   * @returns {Promise<void>}
+   */
   async function signOut() {
     const { url, key, enabled } = getConfig();
     const sess = loadSession();
@@ -142,6 +174,10 @@
     saveSession(null);
   }
 
+  /**
+   * Fetches the authenticated user's state row (`data`, `updated_at`) from Supabase.
+   * @returns {Promise<{data: object, updated_at: string}|null>}
+   */
   async function pull() {
     const { url, key, enabled } = getConfig();
     if (!enabled) return null;
@@ -170,6 +206,11 @@
     return rows && rows.length > 0 ? rows[0] : null;
   }
 
+  /**
+   * Upserts the authenticated user's state blob and returns the server-assigned `updated_at`.
+   * @param {object} data
+   * @returns {Promise<string|false>}
+   */
   async function push(data) {
     const { url, key, enabled } = getConfig();
     if (!enabled) return false;
